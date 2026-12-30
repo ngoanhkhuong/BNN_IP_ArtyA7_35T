@@ -1,0 +1,7 @@
+\resizebox{.99\linewidth}{!}{\begin{tikzpicture}[scheme]
+\foreach \j/\s/\t/\n in {0/IDLE/Chờ lệnh/start,1/L1/32 chu kỳ/31,2/D1/3 chu kỳ/2,3/L2/10 chu kỳ/9,4/D2/3 chu kỳ/2,5/DONE/1 chu kỳ/0}{
+\node[main,minimum width=2.2cm](s\j)at(3*\j,0){\textbf{S\_\s}\\\t};
+\ifnum\j>0 \pgfmathtruncatemacro{\k}{\j-1}\draw[arr](s\k)--(s\j);\fi}
+\foreach \x/\txt in {1.5/start = 1,4.5/idx = 31,7.5/idx = 2,10.5/idx = 9,13.5/idx = 2}\node at(\x,1){\txt};
+\draw[arr](s5.south)--++(0,-.8)-|node[pos=.25,tag]{Kích hoạt done và đặt busy = 0}(s0.south);
+\end{tikzpicture}}

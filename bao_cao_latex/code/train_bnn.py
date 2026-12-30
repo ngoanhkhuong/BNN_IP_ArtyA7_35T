@@ -1,4 +1,4 @@
-"""Huấn luyện BNN 64-32-10 bằng numpy, có kiểm soát overfit.
+"""Huấn luyện BNN 64-32-10 bằng numpy, có biện pháp hạn chế quá khớp.
 
 Dữ liệu (đều của UCI)
   Huấn luyện : data/optdigits.tra - 3823 ảnh chữ viết trên giấy, 30 người viết
@@ -184,7 +184,7 @@ def acc(net, pix, y, T):
 
 
 def one_seed(s):
-    """Học và tinh chỉnh một hạt giống trên 4 khối đầu của mỗi bộ."""
+    """Huấn luyện và tinh chỉnh với một giá trị seed trên 4 khối đầu của mỗi bộ."""
     X, y, _, _ = load(); P, c = load_pen("pendigits.tra", PEN_VARY)
     a, b = split4(len(y)), split4(len(c))
     L, l1 = net_thang(CFG["thang"], 1)
@@ -210,7 +210,7 @@ def main():
     X, P, Xte, Pte = [chuan_hoa(q) for q in (X, P, Xte, Pte)]
     Dt, yt = np.vstack([X[:a], P[:b]]), np.r_[y[:a], c[:b]]
 
-    # 1) mười hạt giống, chọn theo trung bình hai tập kiểm định (giấy và bút)
+    # 1) 10 giá trị seed, chọn theo trung bình hai tập kiểm định (giấy và bút)
     with ProcessPoolExecutor(os.cpu_count()) as ex: runs = list(ex.map(one_seed, SEEDS))
     ev = lambda i, q, t: [acc(r[i], q, t, T) for r in runs]
     vx, vp = ev(1, X[a:], y[a:]), ev(1, P[b:], c[b:])
@@ -244,7 +244,7 @@ def main():
     w("th.mem", ["%02x" % t for t in TH])
     w("w2.mem", ["%08x" % bits(r) for r in W2])
     w("b2.mem", ["%02x" % (int(b) & 255) for b in B])
-    # vector mô phỏng: 1797 ảnh giấy kiểm tra, 3498 ảnh bút kiểm tra, rồi hai phần huấn luyện
+    # dữ liệu kiểm thử: 1797 ảnh giấy kiểm tra, 3498 ảnh bút kiểm tra, rồi hai phần huấn luyện
     allx, ally = bin_(np.vstack([Xte, Pte, X, P])), np.r_[yte, cte, y, c]
     p, s, _, _ = infer(allx, W1, TH, W2, B)
     w("img.mem", ["%016x" % bits(r) for r in allx])

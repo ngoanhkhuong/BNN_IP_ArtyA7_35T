@@ -1,0 +1,9 @@
+\begin{tikzpicture}[scheme,scale=.86,transform shape]
+\foreach \y/\txt/\vals in {0/{Đầu vào $x$}/{1,0,1,1,0,1,0,0},-1/{Trọng số $w$}/{1,1,1,0,0,1,1,0},-2/{XNOR$(x,w)$}/{1,0,1,0,1,1,0,1}}{
+\node[anchor=east] at(.2,\y){\txt};
+\foreach \bit [count=\j] in \vals {\node[draw=sea!45,rounded corners=1pt,fill=fog,minimum width=.78cm,minimum height=.62cm]at(\j,\y){\bit};}}
+\node[unit](a)at(-.2,-3.45){$P=5$\\$z=2P-8=2$};
+\node[main](b)at(3.5,-3.45){$TH=4$\\$5\geq4$};
+\node[unit](c)at(7.2,-3.45){Bit đầu ra\\$h=1$};
+\draw[arr](a)--(b);\draw[arr](b)--(c);
+\end{tikzpicture}

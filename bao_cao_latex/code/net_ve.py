@@ -1,11 +1,11 @@
 """Đổi nét vẽ (chuột, bút cảm ứng) thành ảnh 8x8 giống cách của bộ UCI Optical Digits.
 
-1. nắn nghiêng chữ
+1. hiệu chỉnh độ nghiêng
 2. co giãn vào khung cao 32, rộng tối đa WIDTH (chữ hẹp như số 1 thì giữ tỉ lệ)
 3. tô nét dày PEN điểm trên lưới 32x32
 4. đếm điểm mực trong mỗi ô 4x4 -> 64 giá trị 0..16
-Mọi ảnh (giấy, bút, chụp) đều qua chuan_hoa() trước khi nhị phân hóa, cả lúc học lẫn lúc dùng.
-Làm việc trên tọa độ nét nên chữ to hay nhỏ đều cho nét dày như nhau.
+Dữ liệu đầu vào được chuẩn hóa trước khi nhị phân hóa.
+Độ dày nét viết được chuẩn hóa trên lưới 32x32.
 """
 import numpy as np
 
@@ -51,9 +51,9 @@ def strokes_to_px(strokes, pen=None, width=None, narrow=None, deskew=True):
 
 
 def chuan_hoa(px, target=1.9, gmax=1.6):
-    """Nắn thẳng chữ nghiêng và căn bề rộng, làm trên PC trước khi nhị phân hóa. Vào và ra đều là ảnh 8x8, 0..16.
-    Ảnh 8x8 gốc thường bỏ trống hai cột ngoài, nên giãn ngang giúp 64 bit chứa nhiều nét chữ hơn.
-    target: độ lệch chuẩn ngang mong muốn (điểm ảnh); gmax: giãn tối đa, để số 1 không bị bè ra."""
+    """Hiệu chỉnh độ nghiêng và chuẩn hóa chiều rộng ảnh 8x8 trên máy tính.
+    target là độ lệch chuẩn theo phương ngang tính theo điểm ảnh.
+    gmax giới hạn hệ số giãn ngang để bảo toàn hình dạng chữ số hẹp."""
     a = np.asarray(px, float).reshape(-1, 8, 8); r = np.arange(8.0)
     m = a.sum((1, 2)) + 1e-9
     cy, cx = (a.sum(2) * r).sum(1) / m, (a.sum(1) * r).sum(1) / m

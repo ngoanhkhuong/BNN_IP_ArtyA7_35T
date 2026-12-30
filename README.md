@@ -6,6 +6,8 @@ IP mạng nơ-ron nhị phân 64-32-10 nhận dạng chữ số viết tay trên
 
 [Báo cáo PDF](BAO_CAO_TKHTN_DT070128.pdf) · [Slide thuyết trình](BNN_DT070128_v3.pptx) · [Mã nguồn](De%20tai%2090%20-%20bnn_ip/bnn_ip) · [Bản LaTeX](bao_cao_latex)
 
+[Tải mã nguồn LaTeX (.zip)](LaTeX_TKHTN_DT070128.zip) · [Tải video demo nhận dạng chữ số trên kit (MP4, không âm thanh)](https://raw.githubusercontent.com/ngoanhkhuong/BNN_IP_ArtyA7_35T/main/demo/BNN_Arty_A7_35T_demo.mp4)
+
 ## Chạy trên kit
 
 Tải toàn bộ repo và giữ hai thư mục `bnn` và `De tai 90 - bnn_ip` cạnh nhau. Đường dẫn trong project Vivado phụ thuộc vào cấu trúc này.

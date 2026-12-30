@@ -1,20 +1,13 @@
-% ====================================================================
-%  CHỈ CẦN SỬA TỆP NÀY SAU KHI THỰC HÀNH.
-%  Thay \chua bằng số thật, ví dụ:  \newcommand{\vLUT}{701}
-%  Chỗ nào chưa điền sẽ hiện [điền] màu đỏ trong báo cáo.
-% ====================================================================
-\newcommand{\chua}{\textcolor{red}{[điền]}}
-
 % ---- Trang bìa ----
 \newcommand{\tenmon}{Thiết kế hệ thống nhúng}
 \newcommand{\thangnam}{tháng 12 năm 2026}
 
 % ---- Bảng kế hoạch: ngày hoàn thành từng bước ----
-\newcommand{\ngayA}{Không ghi}\newcommand{\ngayB}{24/12/2026}\newcommand{\ngayC}{Không ghi}
+\newcommand{\ngayA}{Chưa ghi nhận}\newcommand{\ngayB}{24/12/2026}\newcommand{\ngayC}{Chưa ghi nhận}
 \newcommand{\ngayD}{25/12/2026}\newcommand{\ngayE}{25/12/2026}\newcommand{\ngayF}{25/12/2026}
 
 % ---- Máy tính, hệ điều hành ----
-\newcommand{\maytinh}{Windows 11 (CPU và RAM chưa ghi nhận)}
+\newcommand{\maytinh}{Windows 11}
 
 % ---- Tài nguyên từ Vivado: build/arty_util.txt ----
 \newcommand{\vLUT}{534}
@@ -31,13 +24,9 @@
 \newcommand{\vPdong}{0,010}
 
 % ---- Kết quả test_kit.py trên kit ----
-\newcommand{\kDigitsLech}{0/1797}    % mong đợi 0/1797
-\newcommand{\kDigitsDung}{1650/1797 (91,82\%)}    % mong đợi 1650/1797
-\newcommand{\kButLech}{0/3498}       % mong đợi 0/3498
-\newcommand{\kButDung}{3128/3498 (89,42\%)}       % mong đợi 3128/3498
+\newcommand{\kDigitsLech}{0/1\,797}    % mong đợi 0/1\,797
+\newcommand{\kDigitsDung}{1\,650/1\,797 (91,82\%)}    % mong đợi 1\,650/1\,797
+\newcommand{\kButLech}{0/3\,498}       % mong đợi 0/3\,498
+\newcommand{\kButDung}{3\,128/3\,498 (89,42\%)}       % mong đợi 3\,128/3\,498
 \newcommand{\kChuKy}{50}         % mong đợi 50
 \newcommand{\kThoiGian}{28,8}
-\newcommand{\kTuViet}{10 mẫu minh họa}
-
-% ---- Một câu kết luận về kết quả trên kit ----
-\newcommand{\ketquakit}{5\,295 mẫu, không sai lệch so với mô hình; 50 chu kỳ mỗi mẫu. IP đã được đóng gói và kiểm tra trong Vivado.}

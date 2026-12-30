@@ -1,0 +1,12 @@
+\resizebox{.98\linewidth}{!}{\begin{tikzpicture}[scheme]
+\node[unit](d) at(0,1){Ảnh 64 bit hoặc\\lớp ẩn 32 bit};
+\node[unit](w) at(0,-1){ROM trọng số\\$W_1$ hoặc $W_2$};
+\node[main](x) at(3.85,0){\textbf{XNOR}\\Mặt nạ 64 bit};
+\node[main](p) at(7.55,0){\textbf{Popcount}\\8 nhóm 8 bit\\Cây cộng 7 bit};
+\node[unit](h)at(12,1){\textbf{Lớp ẩn}\\$P\geq TH$};
+\node[unit](s)at(12,-1){\textbf{Lớp đầu ra}\\$S_k=P_k+B_k$\\Chọn lớp có điểm lớn nhất};
+\draw[arr](d.east)--++(.45,0)|-(x.160);\draw[arr](w.east)--++(.45,0)|-(x.200);
+\draw[arr](x)--(p);\draw[arr](p.east)--++(.75,0)|-(h);\draw[arr](p.east)--++(.75,0)|-(s);
+\draw[arr](h.north)--++(0,.65)-|node[pos=.25,tag]{Lưu 32 bit kích hoạt của lớp ẩn}(d.north);
+\node[anchor=west] at(-1.5,-2.22){\textbf{T0} \, Đọc ROM \qquad \textbf{T1} \, XNOR và đếm theo nhóm \qquad \textbf{T2} \, Cộng tổng \qquad \textbf{T3} \, Cập nhật kết quả};
+\end{tikzpicture}}

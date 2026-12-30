@@ -1,0 +1,14 @@
+\resizebox{.96\linewidth}{!}{\begin{tikzpicture}[scheme]
+\node[main,minimum width=12.8cm](a) at(0,0){\textbf{arty\_top}\\Đồng bộ reset và cập nhật LED khi đọc RESULT};
+\node[unit,minimum width=4.8cm](u) at(-4,-2){\textbf{uart\_axil}\\AXI4-Lite Master};
+\node[unit,minimum width=4.8cm](i) at(4,-2){\textbf{bnn\_ip}\\Thanh ghi và logic ngắt};
+\node[unit](r) at(-5.35,-4){\textbf{uart\_rx}\\Thu UART};
+\node[unit](t) at(-2.65,-4){\textbf{uart\_tx}\\Phát UART};
+\node[main,minimum width=4.8cm](c) at(4,-4){\textbf{bnn\_core}\\FSM, ROM và logic suy luận};
+\node[unit,minimum width=4.8cm](p) at(4,-5.8){\textbf{popcount64}\\Đếm bit 1 trong 2 chu kỳ};
+\foreach \j in {u,i}\draw[arr](a.south -| \j.north)--(\j.north);
+\foreach \j in {r,t}\draw[arr](u.south -| \j.north)--(\j.north);
+\draw[arr](i)--(c);\draw[arr](c)--(p);
+\draw[<->,dashed](u)--node[tag]{AW, W, B\\AR, R}(i);
+\node[align=left,anchor=west]at(-6.5,-5.8){Địa chỉ AW, AR: 5 bit\\Dữ liệu W, R: 32 bit};
+\end{tikzpicture}}

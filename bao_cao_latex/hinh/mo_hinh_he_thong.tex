@@ -1,0 +1,13 @@
+\resizebox{.98\linewidth}{!}{\begin{tikzpicture}[scheme]
+\draw[draw=sea,rounded corners,fill=fog] (3,-3) rectangle (13.9,1.8);
+\node[anchor=west] at (3.1,1.35){\textbf{Arty A7-35T}\quad \texttt{arty\_top} tại 100 MHz};
+\node[unit](p) at(-1,0){\textbf{Máy tính}\\Chuẩn hóa ảnh\\Nhị phân hóa\\Đối chiếu kết quả};
+\node[unit](u) at(5.6,0){\textbf{Cầu UART}\\\texttt{uart\_axil}\\AXI4-Lite Master};
+\node[unit](i) at(11.65,0){\textbf{Khối IP}\\\texttt{bnn\_ip}\\8 thanh ghi 32 bit};
+\node[unit](b) at(11.65,-2.1){\textbf{Lõi BNN}\\XNOR và popcount};
+\node[unit](l) at(5.6,-2.1){\textbf{LED LD7--LD4}\\Mã chữ số 4 bit};
+\draw[<->](p)--node[tag]{USB-UART\\115\,200 baud}(u);
+\draw[<->](u)--node[tag]{AXI4-Lite\\32 bit}(i);
+\draw[<->](i)--(b);
+\draw[arr](u)--node[tag,right]{Đọc RESULT}(l);
+\end{tikzpicture}}

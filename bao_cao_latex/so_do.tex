@@ -1,0 +1,10 @@
+\definecolor{ink}{HTML}{183751}
+\definecolor{sea}{HTML}{08659D}
+\definecolor{fog}{HTML}{EDF5FB}
+\tikzset{scheme/.style={font=\small,color=ink,>=Latex,line width=.65pt},
+unit/.style={draw=ink!65,fill=white,align=center,rounded corners=2pt,minimum height=1.05cm,inner sep=4pt},
+main/.style={unit,fill=fog,draw=sea},
+arr/.style={->,draw=ink!80},
+tag/.style={font=\footnotesize,align=center,fill=white,inner sep=2pt}}
+\newcommand{\figtext}[1]{{\small\color{ink}#1\par}}
+\newcommand{\matrice}[1]{\figtext{\textbf{Nhãn dự đoán}}\includegraphics[width=.9\linewidth]{#1}\par\figtext{Mỗi hàng ứng với một nhãn thực tế. Màu xanh biểu thị mẫu phân loại đúng, màu đỏ biểu thị mẫu phân loại sai.}}

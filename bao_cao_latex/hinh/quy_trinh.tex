@@ -1,0 +1,13 @@
+\resizebox{.99\linewidth}{!}{\begin{tikzpicture}[scheme,every node/.append style={align=center}]
+\node[unit,minimum width=3.3cm](a)at(0,0){\textbf{Dữ liệu UCI}\\OptDigits, PenDigits};
+\node[unit,minimum width=3.3cm](b)at(4.15,0){\textbf{Tiền xử lý}\\Chuẩn hóa ảnh\\Nhị phân hóa};
+\node[unit,minimum width=3.3cm](c)at(8.3,0){\textbf{Huấn luyện}\\STE và Adam\\100 epoch};
+\node[main,minimum width=3.5cm](d)at(12.45,0){\textbf{Lượng tử hóa}\\Tinh chỉnh tham số\\trên số nguyên};
+\node[unit,minimum width=3.5cm](e)at(12.45,-3){\textbf{Xuất tệp .mem}\\Tham số ROM, ảnh\\và kết quả tham chiếu};
+\node[unit,minimum width=3.3cm](f)at(8.3,-3){\textbf{Kiểm thử RTL}\\Testbench\\AXI4-Lite};
+\node[main,minimum width=3.3cm](g)at(4.15,-3){\textbf{Vivado XSim}\\100 ảnh kiểm thử\\0 sai lệch};
+\node[unit,minimum width=3.3cm](h)at(0,-3){\textbf{Triển khai FPGA}\\Arty A7-35T};
+\foreach \i/\j in {a/b,b/c,c/d,d/e,e/f,f/g,g/h}\draw[arr](\i)--(\j);
+\draw[arr,dashed](g.south)--++(0,-.55)-|(f.south);\node at(6.22,-4.58){Nếu có sai lệch, kiểm tra dữ liệu và RTL};
+\node[anchor=west] at(-1.7,-1.45){\textbf{Python}\quad Huấn luyện và tạo dữ liệu tham chiếu};
+\end{tikzpicture}}
