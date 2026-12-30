@@ -35,6 +35,8 @@ Trong video, theo dõi nét viết bên trái, ảnh 8 × 8 ở giữa và kết
 | Bo mạch và linh kiện | Digilent Arty A7-35T · Artix-7 `xc7a35ticsg324-1L` |
 | Mạng BNN | 64 đầu vào, 32 nơ-ron ẩn, 10 lớp đầu ra |
 | Dữ liệu nhị phân | Mỗi điểm ảnh, trọng số và giá trị kích hoạt lớp ẩn chiếm 1 bit |
+| Ngưỡng lớp ẩn | Số nguyên không dấu 7 bit |
+| Độ lệch và điểm đầu ra | Độ lệch INT8 có dấu, điểm phân loại 9 bit có dấu |
 | Giao tiếp | USB-UART 115.200 baud, 8N1 · AXI4-Lite 32 bit |
 | Xung nhịp và độ trễ lõi | 100 MHz · 50 chu kỳ/ảnh · 0,5 µs/ảnh |
 | Công cụ | Verilog · Vivado 2026.1 · XSim · Python 3.12 |
@@ -66,6 +68,8 @@ Ví dụ, với `1011` và `1001`, kết quả XNOR là `1101`. Có 3 vị trí 
 1. **Lớp ẩn** — Mỗi nơ-ron so sánh 64 bit đầu vào với một hàng trọng số. Nếu số bit trùng nhau đạt ngưỡng đã tính từ BatchNorm và hàm dấu, nơ-ron xuất bit 1.
 2. **Lớp đầu ra** — Với mỗi chữ số, lõi đếm số bit trùng giữa 32 bit lớp ẩn và trọng số tương ứng, rồi cộng độ lệch của lớp.
 3. **Chọn nhãn** — Lõi giữ lớp có điểm cao nhất. Nếu hai lớp bằng điểm, lớp có chỉ số nhỏ hơn được chọn. Điểm này không phải xác suất.
+
+Lõi suy luận bằng số nguyên với độ rộng khác nhau ở từng bước. Ở lớp đầu ra, số bit trùng nằm trong khoảng 0–32. Khi cộng với độ lệch INT8 từ −128 đến 127, tổng có thể nằm trong khoảng −128 đến 159. Lõi dùng 9 bit có dấu để biểu diễn toàn bộ khoảng này mà không bị tràn.
 
 Hai lớp dùng chung khối XNOR và popcount. Trong 50 chu kỳ, lõi dành 32 chu kỳ để đưa lần lượt các nơ-ron ẩn vào đường ống và 10 chu kỳ cho lớp đầu ra. Các chu kỳ còn lại dùng để nhận lệnh, hoàn tất các phép tính trong đường ống và báo kết quả.
 
@@ -146,7 +150,7 @@ python -m pip install numpy scikit-learn pyserial pillow
 python python/test_kit.py --list
 ```
 
-Thay `COM23` bằng cổng vừa tìm thấy. Đóng Tera Term hoặc chương trình khác đang giữ cổng đó.
+`COM23` là ví dụ. Thay bằng cổng vừa tìm thấy trên máy của bạn. Các phép đo trong báo cáo dùng `COM19`. Đóng Tera Term hoặc chương trình khác đang giữ cổng đó.
 
 ```powershell
 $port = "COM23"
@@ -187,5 +191,5 @@ Kết quả hai lần chạy qua COM19 được ghi trong [ảnh chụp cửa s�
 ## 11. Báo cáo, slide và tài liệu tham khảo
 
 - [Báo cáo PDF](BAO_CAO_TKHTN_DT070128.pdf) — Chương 2–3 trình bày cơ sở toán và huấn luyện, chương 4 mô tả phần cứng, chương 5–6 trình bày kiểm chứng và thực nghiệm.
-- [Slide thuyết trình](BNN_DT070128_v3.pptx) · [Mã nguồn LaTeX](bao_cao_latex) · [Tải gói LaTeX ZIP](LaTeX_TKHTN_DT070128.zip) · [Hướng dẫn biên dịch XeLaTeX](bao_cao_latex/README.txt).
+- [Slide thuyết trình](BNN_DT070128_v3.pptx) · [Mã nguồn LaTeX](bao_cao_latex) · [Hướng dẫn biên dịch XeLaTeX](bao_cao_latex/README.txt).
 - Dữ liệu UCI — [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits) và [Pen-Based Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits).

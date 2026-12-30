@@ -5,99 +5,117 @@
 
 Đề 90, nhóm J. Suy luận bằng XNOR + popcount, không dùng phép nhân, giao tiếp AXI4-Lite.
 
-## 1. Test trên kit Arty A7-35T
+## 1. Kiểm thử trên Arty A7-35T
 
-Cần Vivado (có hỗ trợ Artix-7), cáp micro-USB, Python 3. Chạy mọi lệnh tại thư mục gốc `bnn_ip`.
+Dùng Vivado 2026.1 và cáp micro-USB có đường truyền dữ liệu. Nạp [bitstream của dự án](../../bnn/bnn.runs/impl_1/arty_top.bit) qua Hardware Manager theo [hướng dẫn chạy trên kit](../../README.md#kit). Khi ngắt nguồn, FPGA mất cấu hình đã nạp qua JTAG.
 
-```bash
-pip install numpy scikit-learn pyserial
-vivado -mode batch -source vivado/build.tcl      # tạo build/arty_top.bit và các báo cáo
-vivado -mode batch -source vivado/program.tcl    # nạp qua USB
-python python/test_kit.py --list                 # xem cổng COM của kit
-python python/test_kit.py --port COM5            # chạy 1797 ảnh digits, thay COM5 cho đúng
-python python/test_kit.py --port COM5 --tap but  # chạy 3498 mẫu nét bút
-python python/test_kit.py --port COM5 --show 5   # hiện ảnh và kết quả
+Mở PowerShell tại thư mục chứa README này. Các lệnh bên dưới dùng Python 3.12.
+
+```powershell
+python -m pip install numpy scikit-learn pyserial pillow
+python python/test_kit.py --list
 ```
 
-Trên Windows, chạy lệnh `vivado` trong "Vivado Tcl Shell".
+Thay `COM23` bằng cổng vừa liệt kê. Các lần đo trong báo cáo dùng `COM19`. Đóng ứng dụng viết số và các chương trình khác đang giữ cổng trước khi kiểm thử.
 
-Đạt khi in: `Lệch so với mô phỏng: 0`, `Nhận đúng nhãn: 1650/1797 = 91.82%` (nét bút: `3128/3498 = 89.42%`), chu kỳ `[50]`, `ĐẠT`.
-Bốn đèn LD7..LD4 hiện chữ số vừa nhận ở dạng nhị phân (LD7 là bit cao). Kết quả từng ảnh ghi vào `results/kit_log_<tap>.csv`.
+```powershell
+$port = "COM23"
+python python/test_kit.py --port $port --tap digits --show 5
+python python/test_kit.py --port $port --tap but
+```
 
-Chưa có kit: `python python/test_kit.py --gia-lap` chạy thử script với mô hình Python.
+Lệnh đầu chạy toàn bộ OptDigits và hiển thị chi tiết 5 ảnh đầu. Lệnh sau chạy PenDigits. Mỗi lần chạy ghi đè `results/kit_log_digits.csv` hoặc `results/kit_log_but.csv`. Hãy sao lưu nhật ký cần giữ trước khi chạy lại.
 
-| Lỗi | Cách xử lý |
-| --- | --- |
-| Kit trả 0 byte | Sai cổng COM, chưa nạp bitstream, hoặc terminal khác đang giữ cổng. Bấm nút RESET rồi chạy lại |
-| ID sai | Đang nạp nhầm bitstream |
-| Có ảnh lệch | Xem `build/arty_timing.txt`, WNS phải không âm |
-| Không đạt định thời | `build.tcl` dừng và không tạo bitstream |
+Đối chiếu nhãn dự đoán và điểm cao nhất của FPGA với kết quả tham chiếu trong `mem/exp.mem`. Khi đọc thanh ghi `RESULT`, bốn LED từ LD7 đến LD4 hiển thị chữ số dự đoán theo thứ tự từ bit cao đến bit thấp.
 
-Bitstream nằm trong RAM của FPGA nên mất khi rút nguồn, phải nạp lại.
+Nếu chưa có kit, dùng `python python/test_kit.py --gia-lap` để kiểm tra chương trình giao tiếp với mô hình Python. Phép thử này không đo kết quả trên FPGA.
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Không mở được cổng COM | Chạy lại `--list` và đóng chương trình đang dùng cổng. |
+| Kit không trả dữ liệu hoặc ID sai | Kiểm tra cáp, cổng và bitstream đã nạp. |
+| Điểm FPGA lệch so với Python | Kiểm tra phiên bản ROM, bitstream và dữ liệu tham chiếu theo mục 3. |
 
 ## 2. Chương trình viết số 8×8
 
 ```bash
 python python/ve_so.py                # mở cửa sổ, chọn cổng COM rồi bấm Kết nối
-python python/ve_so.py --port COM5    # nối kit ngay khi mở
+python python/ve_so.py --port COM23    # nối kit ngay khi mở
 ```
 
-1. Viết một chữ số bằng chuột hoặc bút cảm ứng ở ô bên trái.
+1. Viết một chữ số bằng chuột hoặc bút cảm ứng ở ô bên trái và nhấn Enter. Nhấn Esc để xóa hoặc Ctrl+Z để bỏ nét cuối.
 2. Chương trình đổi nét vẽ thành ảnh 8×8, gửi 64 bit xuống kit rồi hiện kết quả. Có thể bấm từng ô 8×8 để sửa.
 3. Bấm số đúng ở hàng dưới để lưu mẫu vào `results/chu_viet.csv` và xem tỉ lệ đúng.
 
 Chưa nối kit thì chương trình tính bằng mô hình Python và ghi rõ như vậy. Khi đã nối, chương trình so kit với mô hình ở từng lần viết.
 Cần `numpy`, thêm `pyserial` nếu nối kit. `tkinter` có sẵn trong Python trên Windows; trên Ubuntu cài `python3-tk`.
-Mẹo viết: số 8 hai vòng rộng, đây là chữ số dễ nhầm nhất.
+Theo mục 7.3 của báo cáo, chữ số có tỉ lệ nhận dạng đúng thấp nhất là số 9 trên OptDigits (81%) và số 8 trên PenDigits (83%).
 
-## 3. Mô phỏng Vivado XSim và huấn luyện
+## 3. Mô phỏng trên Vivado XSim và cập nhật ROM
 
-Mở `ip_output/sim_project/bnn_sim.xpr` bằng Vivado 2026.1, chọn Run Simulation > Run Behavioral Simulation. Top: `tb_bnn_ip`. Thêm các tín hiệu start, busy, done, digit, score, cycles, irq vào Wave, chạy restart rồi run all. Có thể mở `bnn_wave.wcfg` để sử dụng cấu hình sóng đã lưu. Log thực nghiệm gốc ghi 100 ảnh, 0 lỗi, PASS, CYCLES = 50, kết thúc tại 66250 ns. Xem dữ liệu sóng gốc và simulate.log ở thư mục xsim của project. Testbench hiện đã bỏ các lệnh dump sóng cũ; logic kiểm thử giữ nguyên, chưa chạy lại XSim sau chỉnh sửa.
+### Kiểm chứng RTL
 
-Không cần huấn luyện lại để trình diễn. Nếu muốn tạo lại mô hình (sẽ thay trọng số và số liệu, cần tổng hợp lại):
-```cmd
-python -m pip install numpy scikit-learn pyserial pillow
-python python/cv_search.py
+1. Mở [bnn_sim.xpr](ip_output/sim_project/bnn_sim.xpr) bằng Vivado 2026.1. Kiểm tra mô-đun mức đỉnh là [tb_bnn_ip](tb/tb_bnn_ip.v).
+2. Chọn **Run Simulation → Run Behavioral Simulation**. Mở [bnn_wave.wcfg](ip_output/sim_project/bnn_wave.wcfg) để dùng lại cấu hình hiển thị hoặc thêm `start`, `busy`, `done`, `digit`, `score`, `cycles` và `irq` vào Wave.
+3. Trong Tcl Console, chạy `restart` rồi `run all` để tạo lại dữ liệu dạng sóng. Tệp cấu hình chỉ lưu cách hiển thị tín hiệu.
+
+[Nhật ký XSim](ip_output/sim_project/bnn_sim.sim/sim_1/behav/xsim/simulate.log) ghi nhận 100 ảnh, 0 lỗi, 50 chu kỳ và kết thúc tại 66.250 ns. Xem [dạng sóng lõi](../../bao_cao_latex/hinh/xsim_core.png) và [giao dịch AXI4-Lite](../../bao_cao_latex/hinh/xsim_axi.png). Nhật ký này được lưu trước khi bỏ các lệnh xuất dạng sóng cũ khỏi testbench. Chưa có nhật ký chạy lại sau thay đổi đó.
+
+### Huấn luyện lại
+
+Bản trình diễn đã có sẵn trọng số. Nếu muốn huấn luyện lại, dùng một bản sao của dự án vì chương trình sẽ thay thế các tệp trong `mem/` và kết quả huấn luyện. Từ thư mục chứa README này, chạy trong PowerShell.
+
+```powershell
 python python/train_bnn.py
-python python/export_c.py
+python vivado/generate_ip_src.py
+Copy-Item -Path ".\mem\*.mem" -Destination "..\..\bnn\bnn.srcs\sources_1\imports\mem\" -Force
 ```
 
-## 4. Dữ liệu và chống overfit
+Lệnh thứ hai nhúng trọng số mới vào mã Verilog trong `vivado/ip_src/` cho XSim. Lệnh cuối cập nhật bản sao các tệp nhớ trong dự án chạy kit. Chạy lại XSim, mở [bnn.xpr](../../bnn/bnn.xpr), đặt lại lần tổng hợp bằng **Reset Runs**, chọn **Generate Bitstream** rồi nạp bitstream mới. Nếu dùng IP đóng gói, đóng gói lại từ nguồn đã cập nhật.
 
-| Bộ UCI | Huấn luyện | Kiểm tra (người viết khác) |
+Có thể chạy `python python/cv_search.py` để khảo sát cấu hình trước khi huấn luyện và `python python/export_c.py` để xuất dữ liệu cho chương trình C sau khi huấn luyện.
+
+## 4. Dữ liệu và biện pháp hạn chế quá khớp
+
+| Bộ UCI | Phát triển (huấn luyện và kiểm định) | Kiểm tra (người viết khác) |
 | --- | --- | --- |
-| Optical Digits, chữ trên giấy | `data/optdigits.tra`, 3823 ảnh | `load_digits` của scikit-learn, 1797 ảnh |
-| Pen-Based Digits, nét bút số | `data/pendigits.tra`, 7494 mẫu, trọng số 0,6 | `data/pendigits.tes`, 3498 mẫu |
+| OptDigits, ảnh chữ số viết tay trên giấy | `data/optdigits.tra`, 3823 ảnh | `load_digits` của scikit-learn, 1797 ảnh |
+| PenDigits, dữ liệu nét bút | `data/pendigits.tra`, 7494 mẫu, trọng số 0,6 | `data/pendigits.tes`, 3498 mẫu |
 
 - `load_digits` chính là `optdigits.tes`, nên không được trộn vào tập huấn luyện.
 - Thêm 300 số 1 tổng hợp vẽ bằng một nét thẳng, vì bộ nét bút hầu như chỉ có số 1 có móc.
-- Ảnh được `chuan_hoa()` (nắn thẳng, căn bề rộng) trên PC trước khi nhị phân hóa, cả lúc học lẫn lúc dùng.
+- Ảnh được `chuan_hoa()` (hiệu chỉnh độ nghiêng và chuẩn hóa chiều rộng) trên PC trước khi nhị phân hóa, cả lúc học lẫn lúc dùng.
 - Tham số chọn bằng kiểm định chéo 5 khối trên phần huấn luyện. Hai tập kiểm tra không tham gia chọn mô hình.
 
 Nguồn: E. Alpaydin, C. Kaynak, Optical Recognition of Handwritten Digits, UCI, 1998; E. Alpaydin, F. Alimoglu, Pen-Based Recognition of Handwritten Digits, UCI, 1998.
-Các tệp trong `data/` được khôi phục từ bản đã chuẩn hóa trong gói R `PPCI`. Số mẫu mỗi lớp khớp với UCI, phần kiểm tra chữ giấy khớp hoàn toàn với scikit-learn.
+Các tệp trong `data/` được khôi phục từ bản đã chuẩn hóa trong gói R `PPCI`. Số mẫu mỗi lớp khớp với UCI, tập kiểm tra OptDigits khớp hoàn toàn với scikit-learn.
 
 ## 5. Kết quả
 
 | Mục | Giá trị |
 | --- | --- |
 | Huấn luyện | 92,9% |
-| Kiểm định: chữ giấy / nét bút | 93,5% / 91,0% |
-| **Kiểm tra: digits / nét bút** | **91,8% / 89,4%** |
+| Kiểm định trên OptDigits / PenDigits | 93,5% / 91,0% |
+| **Kiểm tra trên OptDigits / PenDigits** | **91,82% / 89,42%** |
 | Vivado XSim RTL IP, 100 ảnh | 0 sai lệch, PASS |
 | Độ trễ | 50 chu kỳ |
 | Tài nguyên Vivado Implementation (Slice LUT / FF) | IP 372 / 405, toàn mạch Arty 554 / 589 |
 
-## 6. Giới hạn kiểm chứng
+Trên COM19, FPGA phân loại đúng 1.650/1.797 ảnh OptDigits trong 28,8 giây và 3.128/3.498 mẫu PenDigits trong 56,0 giây. Nhãn dự đoán và điểm cao nhất khớp với Python trên cả hai tập. [Nhật ký PenDigits](results/kit_log_but_thuc_nghiem.csv) lưu đủ 3.498 mẫu. [CSV OptDigits](results/kit_log_digits.csv) chỉ còn một mẫu, nên kết quả toàn tập dựa trên [ảnh chụp cửa sổ kiểm thử](../../bao_cao_latex/anh_thuc_hanh/CMD_digits_va_net_but.png).
 
-- `vivado/build.tcl`, `vivado/program.tcl` chưa được chạy ở chế độ batch; project GUI đã tạo bitstream và chạy trên kit.
-- `ve_so.py` đã thử trên kit thật; ảnh minh họa không thay thế phép đo độ chính xác trên mọi lượt vẽ.
-- `sw/bnn_board.c` chỉ cần khi dùng MicroBlaze, mới biên dịch thử.
+## 6. Triển khai và giới hạn kiểm chứng
 
-## 7. Cập nhật sau Implementation (Vivado 2026.1)
+Dự án trong giao diện Vivado đã tạo bitstream và chạy trên kit. Hai lệnh dưới đây là phương án chạy tự động trong Vivado Tcl Shell, chưa được kiểm chứng ở chế độ batch.
 
-Project GUI đã Synthesis và Implementation thành công theo ảnh của người thực hành: 554 Slice LUTs (534 logic + 20 memory), 589 registers, WNS 4,488 ns, WHS 0,088 ns, 0 failing endpoints trong báo cáo hiển thị, power 0,072 W (dynamic 0,010 W, confidence Medium). Các số trên là kết quả công cụ chứ chưa phải đo kit. Script build.tcl gốc chưa được xác nhận chạy.
+```shell
+vivado -mode batch -source vivado/build.tcl
+vivado -mode batch -source vivado/program.tcl
+```
 
-Mã đóng gói riêng trong `vivado/ip_src/` nhúng các từ ROM từ mem/; RTL gốc không đổi. Chạy `vivado/package_ip.tcl` trong phiên Vivado mới để tạo IP repo riêng; `vivado/demo_ip.tcl` tạo Block Design minh họa. Hai script đã chạy trên Vivado 2026.1: IP revision 2, integrity passed; XSim RTL IP 100 mẫu, 0 lỗi, PASS. Block Design chỉ minh họa IP chưa kết nối. Xem HUONG_DAN_TIEP.md ở ngoài thư mục bnn_ip để biết cách chạy và chụp ảnh.
+Các ví dụ viết trực tiếp minh họa hoạt động của ứng dụng. Độ chính xác trong bảng được tính trên các tập kiểm tra có nhãn. Chương trình `sw/bnn_board.c` dành cho MicroBlaze mới được biên dịch thử.
 
-Kết quả kit thật (COM19): digits 1650/1797 (91,82%), 28,8 s; nét bút 3128/3498 (89,42%), 56,0 s. Không lệch mô hình, 50 chu kỳ/mẫu. Log CSV gốc còn lưu tập nét bút; kết quả digits từ tổng kết thực nghiệm. BRAM/DSP = 0, LUT memory = 20 (8 SRL, 12 RAM phân tán).
+## 7. Tài nguyên và đóng gói IP
+
+Vivado báo cáo 554 LUT (534 LUT logic và 20 LUT bộ nhớ), 589 thanh ghi, 0 BRAM và 0 DSP. Sau định tuyến, WNS đạt 4,488 ns và WHS đạt 0,088 ns. Tổng công suất ước tính là 0,072 W, trong đó phần động là 0,010 W. Xem [các báo cáo Vivado](../../bnn/bnn.runs/impl_1).
+
+Tập lệnh [package_ip.tcl](vivado/package_ip.tcl) đóng gói mã trong `vivado/ip_src/`. Tệp [component.xml](ip_output/repo/bnn_ip_1_0/component.xml) xác định IP `edu.bnn:user:bnn_ip:1.0`, revision 2. Tập lệnh [demo_ip.tcl](vivado/demo_ip.tcl) tạo Block Design minh họa. Trong dự án này, IP chưa kết nối với AXI master, xung nhịp và reset. Dự án chạy trên kit sử dụng mô-đun mức đỉnh `arty_top`.
