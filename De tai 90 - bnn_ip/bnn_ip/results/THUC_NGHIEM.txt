@@ -1,0 +1,7 @@
+THỰC NGHIỆM 25/12/2026
+Vivado 2026.1; xc7a35ticsg324-1L; target 100 MHz.
+Placed: 554 Slice LUTs = 534 logic + 20 memory (8 LUT SRL, 12 LUT RAM); 589 FF, 190 slices, 0 BRAM, 0 DSP. Primitives: 12 SRL16E, 12 RAMD64E.
+Routed: WNS 4.488 ns, WHS 0.088 ns, WPWS 3.750 ns; TNS/THS/TPWS 0; DRC checks found 0. Estimated on-chip power 72 mW, static 62 mW, dynamic 10 mW, confidence Medium.
+IP edu.bnn:user:bnn_ip:1.0 rev 2; component.xml preserved. XSim tb_bnn_ip: 100 anh, 0 loi, PASS; 66250 ns.
+COM19: digits 1797, 1650 correct, 0 discrepancy, 28.8 s; pen 3498, 3128 correct, 0 discrepancy, 56.0 s; both 50 cycles. Digits: from user console screenshot; pen: CSV verified.
+GUI: illustrated digits 0–9; latest digit 3 score 29, LED 0011. No aggregate accuracy inferred for freehand samples.

@@ -1,0 +1,26 @@
+{
+  "design": {
+    "design_info": {
+      "boundary_crc": "0x0",
+      "device": "xc7a35ticsg324-1L",
+      "gen_directory": "../../../../bnn_demo.gen/sources_1/bd/bnn_demo",
+      "name": "bnn_demo",
+      "rev_ctrl_bd_flag": "RevCtrlBdOff",
+      "synth_flow_mode": "Hierarchical",
+      "tool_version": "2026.1"
+    },
+    "design_tree": {
+      "bnn_ip_0": ""
+    },
+    "components": {
+      "bnn_ip_0": {
+        "vlnv": "edu.bnn:user:bnn_ip:1.0",
+        "ip_revision": "2",
+        "xci_name": "bnn_demo_bnn_ip_0_0",
+        "xci_path": "ip\\bnn_demo_bnn_ip_0_0\\bnn_demo_bnn_ip_0_0.xci",
+        "inst_hier_path": "bnn_ip_0",
+        "has_run_ip_tcl": "true"
+      }
+    }
+  }
+}

@@ -1,0 +1,825 @@
+% !TeX program = xelatex
+% Biên dịch bằng XeLaTeX (Overleaf: Menu > Compiler > XeLaTeX), chạy 2 lần.
+% Số liệu thực hành: chỉ sửa tệp so_lieu.tex.
+% Ảnh thực hành: chép vào thư mục anh_thuc_hanh/ đúng tên ghi trong khung, ảnh tự hiện ra.
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.3cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{fontspec}
+\IfFontExistsTF{Tinos}{\setmainfont{Tinos}}{%
+  \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}}
+\IfFontExistsTF{Cousine}{\setmonofont[Scale=0.86]{Cousine}}{%
+  \IfFontExistsTF{Liberation Mono}{\setmonofont[Scale=0.86]{Liberation Mono}}{%
+    \IfFontExistsTF{Courier New}{\setmonofont[Scale=0.9]{Courier New}}{}}}
+\usepackage{graphicx,array,booktabs,tabularx,xcolor,float}
+\usepackage{caption,subcaption}
+\usepackage{fvextra}
+\usepackage{listings,enumitem,fancyhdr,titlesec,indentfirst,etoolbox}
+\usepackage[section]{placeins}
+\usepackage{needspace}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Thiết kế IP mạng nơ-ron nhị phân (BNN) 64-32-10 nhận dạng chữ số viết tay},
+  pdfauthor={Ngô Anh Khương},pdfsubject={Đề 90 - bnn_ip - Arty A7-35T}}
+
+\graphicspath{{hinh/}}
+\linespread{1.2}
+\setlength{\parindent}{1cm}
+\emergencystretch=3em
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\AtBeginDocument{\setlength{\jot}{7pt}}
+\renewcommand{\arraystretch}{1.0}
+\setcounter{secnumdepth}{3}\setcounter{tocdepth}{3}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.07}\renewcommand{\floatpagefraction}{.8}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{5}
+
+% ---- Tên tiếng Việt ----
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH}
+\renewcommand{\listtablename}{DANH MỤC BẢNG}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\chaptername}{CHƯƠNG}
+\renewcommand{\appendixname}{PHỤ LỤC}
+\renewcommand{\lstlistingname}{Listing}
+\captionsetup{font=small,labelfont=bf,labelsep=colon}
+
+% ---- Tiêu đề ----
+\titleformat{\chapter}[display]{\bfseries\large}{\chaptertitlename\ \thechapter}{8pt}{\Large}
+\titleformat{name=\chapter,numberless}[block]{\bfseries\Large\centering}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{16pt}
+\titleformat{\section}{\bfseries\large}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{0.8em}{}
+
+\lstset{basicstyle=\ttfamily\footnotesize,frame=single,rulecolor=\color{black!30},
+  breaklines=true,columns=fullflexible,keepspaces=true,captionpos=t,
+  keywordstyle=\bfseries,commentstyle=\itshape}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lenh}[1]{\path{#1}}
+\urlstyle{tt}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\pop}{\operatorname{popcount}}
+\newcommand{\xnor}{\operatorname{XNOR}}
+
+\input{so_lieu.tex}
+
+% ---- Khung ảnh thực hành: có tệp thì hiện ảnh, chưa có thì hiện khung nhắc ----
+% \chenanh{tên tệp}{bề rộng}{chú thích}{nhãn}{hướng dẫn chụp}
+\newcommand{\hienanh}[2]{\includegraphics[width=#2,height=.42\textheight,keepaspectratio]{#1}}
+\newcommand{\chenanh}[5]{\begin{figure}[!htbp]\centering
+  \IfFileExists{anh_thuc_hanh/#1.png}{\hienanh{anh_thuc_hanh/#1.png}{#2}}{%
+  \IfFileExists{anh_thuc_hanh/#1.jpg}{\hienanh{anh_thuc_hanh/#1.jpg}{#2}}{%
+  \IfFileExists{anh_thuc_hanh/#1.jpeg}{\hienanh{anh_thuc_hanh/#1.jpeg}{#2}}{%
+  \fcolorbox{red!60}{red!3}{\begin{minipage}[c][2.1cm][c]{.8\textwidth}\centering\small
+  \textcolor{red}{\textbf{[CHÈN ẢNH]}} \code{anh\_thuc\_hanh/\detokenize{#1}.png}\\[4pt]#5\end{minipage}}}}}
+  \caption{#3}\label{#4}\end{figure}}
+
+% ---- Đầu/cuối trang ----
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Báo cáo môn \tenmon}
+\fancyhead[R]{\small BNN 64-32-10}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+% ===== BÌA =====
+\begin{titlepage}
+\centering
+{\bfseries\large HỌC VIỆN KỸ THUẬT MẬT MÃ\par}\vspace{4pt}
+KHOA ĐIỆN TỬ VI MẠCH\par
+BỘ MÔN ĐIỆN TỬ MÁY TÍNH\par
+\vspace{0.45cm}
+\includegraphics[height=3.8cm,keepaspectratio]{hinh/huy_hieu_hoc_vien.png}\par
+\vspace{0.65cm}
+{\bfseries\Large BÁO CÁO MÔN HỌC\par}\vspace{4pt}
+{\bfseries\Large \MakeUppercase{\tenmon}\par}
+\vspace{1cm}
+{\bfseries\Large THIẾT KẾ IP MẠNG NƠ-RON NHỊ PHÂN\\[4pt] (BNN) 64-32-10 NHẬN DẠNG CHỮ SỐ VIẾT TAY\par}
+\vspace{0.8cm}
+\vspace{1.22cm}
+\vspace{1cm}
+{\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\bfseries}ll@{}}
+Sinh viên thực hiện: & Ngô Anh Khương\\
+Mã sinh viên: & DT070128\\
+Lớp: & L01\\
+Giảng viên hướng dẫn: & ThS. Nguyễn Thanh Ngọc\\
+Thiết bị: & Digilent Arty A7-35T\\
+Phần mềm: & Python, AMD Vivado 2026.1 (XSim)
+\end{tabular}\par}
+\vfill
+{\large Hà Nội, \thangnam\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+% ===== PHẦN ĐẦU: đổi \phandautrue thành \phandaufalse nếu không cần hai trang này =====
+\newif\ifphandau \phandautrue
+\ifphandau
+\chapter*{LỜI CAM ĐOAN}
+\addcontentsline{toc}{chapter}{LỜI CAM ĐOAN}
+Em xin cam đoan báo cáo môn \tenmon{} với đề tài ``Thiết kế IP mạng nơ-ron nhị phân (BNN) 64-32-10 nhận dạng chữ số viết tay'' trình bày kết quả thực hiện đề tài của em dưới sự hướng dẫn của ThS. Nguyễn Thanh Ngọc.
+
+Báo cáo trình bày kết quả huấn luyện, mô phỏng RTL và triển khai trên FPGA. Kết quả thực nghiệm trên kit Arty A7-35T và các thông số do Vivado ước tính được phân biệt trong Chương~\ref{ch:kit}. Bộ dữ liệu và các tài liệu tham khảo được trích dẫn nguồn trong báo cáo. Em chịu trách nhiệm về nội dung đã trình bày.
+\begin{flushright}
+\begin{minipage}{7.5cm}\centering
+Hà Nội, \thangnam\\[2pt]
+\textbf{Sinh viên thực hiện}\\[2.2cm]
+Ngô Anh Khương
+\end{minipage}
+\end{flushright}
+\chapter*{LỜI CẢM ƠN}
+\addcontentsline{toc}{chapter}{LỜI CẢM ƠN}
+Em xin gửi lời cảm ơn đến ThS. Nguyễn Thanh Ngọc đã hướng dẫn và góp ý trong quá trình thực hiện đề tài. Em cũng xin cảm ơn các thầy cô Bộ môn Điện tử máy tính, Khoa Điện tử vi mạch, Học viện Kỹ thuật mật mã đã giảng dạy những kiến thức làm nền tảng cho đề tài này.
+
+Do thời gian và kinh nghiệm còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Em mong nhận được ý kiến đóng góp của thầy cô để hoàn thiện hơn.
+\fi
+
+% ===== TÓM TẮT =====
+\chapter*{TÓM TẮT ĐỀ TÀI}
+\addcontentsline{toc}{chapter}{TÓM TẮT ĐỀ TÀI}
+Báo cáo trình bày thiết kế \code{bnn\_ip}, một IP nhận dạng chữ số viết tay $8\times8$ bằng mạng nơ-ron nhị phân 64-32-10. Trọng số, ảnh vào và lớp ẩn chỉ dùng 1 bit, nên mọi phép nhân được thay bằng XNOR và popcount. Mạng được huấn luyện bằng Python trên chữ viết trên giấy và nét bút số của UCI, rồi kiểm tra trên chữ của những người viết khác.
+
+Mô hình nhận đúng \textbf{1650/1797} ảnh digits (91,8\%) và \textbf{3128/3498} mẫu nét bút (89,4\%). Mô phỏng RTL IP trên Vivado XSim với 100 ảnh cho kết quả trùng khớp mô hình Python. Thanh ghi CYCLES ghi 50 chu kỳ, tương đương 0,5~µs ở 100~MHz. Toàn thiết kế trên FPGA dùng 554 Slice LUT, 589 thanh ghi, không dùng DSP hay BRAM theo báo cáo Implementation của Vivado. Thiết kế đã chạy trên kit Arty A7-35T qua USB-UART: 5\,295 mẫu không sai lệch so với mô hình. IP được đóng gói thành công trong Vivado 2026.1. Chương trình hỗ trợ viết số trực tiếp trên màn hình.
+
+\medskip\noindent\textbf{Từ khóa:} mạng nơ-ron nhị phân, XNOR, popcount, FPGA, Arty A7-35T, AXI4-Lite, Verilog.
+
+{\linespread{1.05}\selectfont
+\tableofcontents
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{DANH MỤC HÌNH}\listoffigures
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{DANH MỤC BẢNG}\listoftables}
+
+% ===== TỪ VIẾT TẮT =====
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{DANH MỤC TỪ VIẾT TẮT}
+\noindent\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Từ viết tắt} & \textbf{Ý nghĩa}\\
+\midrule
+AXI & Advanced eXtensible Interface – chuẩn bus nối vi xử lý với IP\\
+BNN & Binarized Neural Network – mạng nơ-ron nhị phân\\
+BRAM & Block RAM – khối nhớ có sẵn trong FPGA\\
+DSP & Digital Signal Processing slice – khối nhân cộng có sẵn trong FPGA\\
+FF & Flip-flop – phần tử nhớ 1 bit\\
+FIFO & First In, First Out – bộ đệm vào trước ra trước\\
+FPGA & Field-Programmable Gate Array – vi mạch logic lập trình được\\
+FSM & Finite State Machine – máy trạng thái hữu hạn\\
+JTAG & Joint Test Action Group – chuẩn giao tiếp nạp và gỡ lỗi\\
+LUT & Look-up Table – bảng tra, đơn vị logic của FPGA\\
+MAC & Multiply-accumulate – phép nhân rồi cộng dồn\\
+MLP & Multilayer Perceptron – mạng nơ-ron kết nối đầy đủ\\
+RTL & Register Transfer Level – mô tả phần cứng mức thanh ghi\\
+STE & Straight-through Estimator – cách ước lượng gradient qua hàm dấu\\
+UART & Universal Asynchronous Receiver-Transmitter – giao tiếp nối tiếp không đồng bộ\\
+WNS & Worst Negative Slack – độ dư thiết lập xấu nhất\\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\pagenumbering{arabic}
+% ===== CHƯƠNG 1 =====
+\chapter{TỔNG QUAN ĐỀ TÀI}
+\section{Đặt vấn đề}
+Các phép nhân cộng trong mạng nơ-ron có thể chiếm tỉ lệ đáng kể về tài nguyên phần cứng, tùy theo kiến trúc thực hiện. Một mạng 64-32-10 thông thường cần $64\times32+32\times10=2368$ phép nhân cộng cho mỗi ảnh. Kiến trúc tuần tự giảm số bộ tính toán nhưng tăng số chu kỳ xử lý; kiến trúc song song giảm số chu kỳ nhưng cần nhiều tài nguyên hơn.
+
+Mạng nơ-ron nhị phân giới hạn trọng số và giá trị kích hoạt ở $+1$ hoặc $-1$, nhờ đó phần lớn phép tính số học trở thành phép toán trên bit \cite{bnn}. Phép nhân hai số $\pm1$ chính là cổng XNOR, còn phép cộng dồn trở thành đếm số bit 1. Các phép toán này có thể được hiện thực bằng LUT trên FPGA.
+
+\section{Mục tiêu}
+\begin{enumerate}
+\item Huấn luyện mạng BNN 64-32-10 bằng Python và chuyển sang mô hình chỉ dùng số nguyên.
+\item Thiết kế IP bằng Verilog, dùng XNOR và popcount thay phép nhân, giao tiếp qua AXI4-Lite.
+\item Kiểm tra sự nhất quán giữa RTL và mô hình Python bằng mô phỏng tự kiểm tra.
+\item Tổng hợp, chạy trên FPGA và đánh giá độ chính xác, độ trễ, tài nguyên.
+\end{enumerate}
+
+\section{Yêu cầu kỹ thuật}
+Bảng~\ref{tab:yeucau} đối chiếu yêu cầu thiết kế với kết quả thực hiện.
+\begin{table}[!htbp]\centering
+\caption{Yêu cầu kỹ thuật và kết quả thực hiện}\label{tab:yeucau}
+\small\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{42mm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}\toprule
+Thông số & Yêu cầu & Kết quả\\\midrule
+Cấu trúc mạng & 64-32-10 & 64-32-10\\
+Phép tính lõi & XNOR + popcount, không nhân & 0 khối DSP\\
+Kiểu số & Trọng số 1 bit, độ lệch int8 & Trọng số 1 bit, ngưỡng 7 bit, độ lệch int8\\
+Sai khác so với Python & 0 & 0 trên 100 ảnh XSim; 0 trên 5\,295 mẫu kit\\
+Độ chính xác tập kiểm tra & $\ge85\%$ (mức tự đặt) & 91,8\% với digits, 89,4\% với nét bút\\
+Độ trễ một ảnh & $\le100$ chu kỳ (mức tự đặt) & 50 chu kỳ\\
+Giao tiếp & Vi xử lý ghi ảnh, đọc kết quả qua thanh ghi & AXI4-Lite 32 bit, có ngắt\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Phạm vi}
+IP chỉ thực hiện suy luận. Huấn luyện, chuẩn hóa và nhị phân hóa ảnh do phần mềm đảm nhận. Trọng số nằm cố định trong ROM, nên muốn đổi mô hình phải tổng hợp lại.
+
+\section{Kế hoạch thực hiện}
+Đề tài đăng ký ngày 11/12/2026 và được thực hiện theo các bước ở Bảng~\ref{tab:kehoach}.
+\begin{table}[!htbp]\centering
+\caption{Các bước thực hiện}\label{tab:kehoach}
+\begin{tabularx}{\textwidth}{c X >{\raggedright\arraybackslash}p{50mm} l}\toprule
+Bước & Công việc & Sản phẩm & Ngày xong\\\midrule
+1 & Tìm hiểu lý thuyết BNN, tập dữ liệu & Chương 1, 2 & \ngayA\\
+2 & Huấn luyện, chuyển sang số nguyên & \code{train\_bnn.py}, các tệp \code{.mem} & \ngayB\\
+3 & Viết RTL lõi và vỏ bọc AXI4-Lite & 3 tệp Verilog & \ngayC\\
+4 & Mô phỏng, so khớp với Python & XSim AXI4-Lite, nhật ký PASS & \ngayD\\
+5 & Tổng hợp, đặt tuyến, nạp FPGA & Bitstream, báo cáo tài nguyên & \ngayE\\
+6 & Đo đạc, hoàn thiện báo cáo & Báo cáo, ảnh chụp & \ngayF\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Cấu trúc báo cáo}
+Báo cáo gồm cơ sở lý thuyết, huấn luyện và lượng tử hóa, thiết kế phần cứng, mô phỏng, triển khai FPGA và đánh giá. Phụ lục trình bày mã nguồn chính.
+
+% ===== CHƯƠNG 2 =====
+\chapter{CƠ SỞ LÝ THUYẾT}\label{ch:lythuyet}
+\section{Nơ-ron nhị phân}
+Một nơ-ron thường tính tổng có trọng số rồi đưa qua hàm kích hoạt. Ở nơ-ron nhị phân, đầu vào $x$, trọng số $w$ và đầu ra $h$ đều chỉ nhận $+1$ hoặc $-1$, và hàm kích hoạt là hàm dấu:
+\begin{equation}
+h=\sign\left(\sum_{i=1}^{N}w_ix_i-\tau\right),\qquad w_i,x_i,h\in\{-1,+1\}.
+\end{equation}
+
+\section{Thay phép nhân bằng XNOR và popcount}
+Phần cứng lưu $+1$ thành bit 1 và $-1$ thành bit 0. Khi đó tích của hai số $\pm1$ đúng bằng kết quả XNOR của hai bit tương ứng (Bảng~\ref{tab:xnor}).
+\begin{table}[!htbp]\centering
+\caption{Phép nhân $\pm1$ tương đương cổng XNOR}\label{tab:xnor}
+\begin{tabular}{rrrccc}\toprule
+$x$ & $w$ & $x\times w$ & Bit $x$ & Bit $w$ & XNOR\\\midrule
+$-1$ & $-1$ & $+1$ & 0 & 0 & 1\\ $-1$ & $+1$ & $-1$ & 0 & 1 & 0\\
+$+1$ & $-1$ & $-1$ & 1 & 0 & 0\\ $+1$ & $+1$ & $+1$ & 1 & 1 & 1\\\bottomrule
+\end{tabular}\end{table}
+
+Gọi $P$ là số bit 1 sau XNOR của $N$ cặp bit. Có $P$ tích bằng $+1$ và $N-P$ tích bằng $-1$, nên tổng có trọng số là
+\begin{equation}
+z=\sum_{i=1}^{N}w_ix_i=P-(N-P)=2P-N,\qquad P=\pop\bigl(\xnor(x,w)\bigr).
+\end{equation}
+Hình~\ref{fig:noron} minh họa nguyên lý này với 8 bit.
+\begin{figure}[!htbp]\centering\includegraphics[width=.68\textwidth]{noron_nhi_phan}
+\caption{Nguyên lý một nơ-ron nhị phân, minh họa với 8 bit.}\label{fig:noron}\end{figure}
+
+Ví dụ đối với mô hình đã huấn luyện: với ảnh kiểm tra đầu tiên, nơ-ron ẩn số 0 có $P=35$, vậy $z=2\times35-64=6$. Ngưỡng của nơ-ron này là 34, và $35\ge34$ nên đầu ra bằng 1.
+
+\section{Gộp BatchNorm và hàm dấu thành một phép so sánh}
+Khi huấn luyện, tổng $z$ đi qua chuẩn hóa theo lô \cite{ioffe} rồi mới đến hàm dấu. Trong đề tài, hệ số tỉ lệ được cố định bằng 1, chỉ học độ dịch $\beta$. Với $\mu$ và $\sigma$ là trung bình và độ lệch chuẩn tích lũy, điều kiện để đầu ra bằng 1 là
+\begin{equation}\label{eq:th}
+\frac{z-\mu}{\sigma}+\beta\ge0\iff2P-N\ge\mu-\beta\sigma\iff P\ge TH=\left\lceil\frac{N+\mu-\beta\sigma}{2}\right\rceil.
+\end{equation}
+Nhờ vậy, phần cứng chỉ cần so sánh $P$ với một hằng số nguyên. Cách gộp này đã được dùng trong FINN; công trình đó đo được khâu chuẩn hóa và lấy dấu tốn 2 DSP, 55 FF, 40 LUT, còn so sánh ngưỡng chỉ tốn 6 LUT \cite{finn}. FINN dùng BatchNorm có hệ số tỉ lệ nên phải đảo dấu trọng số khi hệ số âm. Bước này không cần trong đề tài vì hệ số luôn bằng 1.
+
+\section{Lớp ra và argmax}
+Lớp ra không lấy dấu mà chọn chữ số có điểm cao nhất. Phép biến đổi $2P-32$ không làm đổi thứ tự lớn nhỏ, nên chỉ cần so trực tiếp popcount cộng độ lệch nguyên 8 bit:
+\begin{equation}
+S_k=\pop\bigl(\xnor(h,W2_k)\bigr)+B_k,\qquad \hat y=\operatorname*{argmax}_{k=0..9}S_k.
+\end{equation}
+
+\section{Huấn luyện qua hàm dấu}
+Hàm dấu có đạo hàm bằng 0 gần như mọi nơi, nên không lan truyền ngược trực tiếp được. Phương pháp straight-through estimator \cite{ste} bỏ qua hàm dấu khi tính gradient, và chỉ cho gradient đi qua trong đoạn $[-1,1]$:
+\begin{equation}
+\frac{\partial\sign(a)}{\partial a}\approx\begin{cases}1,&|a|\le1,\\0,&|a|>1.\end{cases}
+\end{equation}
+Trọng số thực được giữ lại trong lúc huấn luyện để tích lũy gradient và bị chặn trong $[-1,1]$. Lượt truyền thuận chỉ dùng dấu của chúng. Sau khi huấn luyện, trọng số thực bị bỏ đi, chỉ còn bit dấu.
+
+% ===== CHƯƠNG 3 =====
+\chapter{HUẤN LUYỆN VÀ LƯỢNG TỬ HÓA}\label{ch:huanluyen}
+\section{Quy trình}
+Hình~\ref{fig:quytrinh} tóm tắt các bước từ dữ liệu đến phần cứng.
+\begin{figure}[!htbp]\centering\includegraphics[width=.95\textwidth]{quy_trinh}
+\caption{Sơ đồ minh họa quy trình từ huấn luyện đến phần cứng.}\label{fig:quytrinh}\end{figure}
+
+Mô hình suy luận số nguyên trong Python tạo trọng số ROM và kết quả tham chiếu cho testbench. Việc đối chiếu này kiểm tra tính nhất quán giữa mô hình tham chiếu và RTL. Khi có sai khác, cần kiểm tra dữ liệu đầu vào, thứ tự bit, tham số ROM và logic xử lý.
+
+\section{Dữ liệu}
+Đề tài dùng hai bộ dữ liệu của UCI (Hình~\ref{fig:mau}):
+\begin{itemize}
+\item \textbf{Chữ viết trên giấy:} bộ Optical Recognition of Handwritten Digits, 5620 ảnh $8\times8$ với điểm ảnh từ 0 đến 16 \cite{optdigits}. Ảnh gốc $32\times32$ được chia thành các ô $4\times4$, và mỗi điểm ảnh $8\times8$ là số điểm mực trong ô tương ứng.
+\item \textbf{Nét bút số:} bộ Pen-Based Recognition of Handwritten Digits, 10\,992 mẫu viết trên bảng cảm ứng, mỗi mẫu gồm 8 điểm trên đường bút \cite{pendigits}. Bộ này được thêm vào để mạng nhận được chữ viết bằng chuột hoặc bút cảm ứng.
+\end{itemize}
+\begin{figure}[!htbp]\centering\includegraphics[width=.92\textwidth]{mau_du_lieu}
+\caption{Một số mẫu của hai tập dữ liệu kiểm tra.}\label{fig:mau}\end{figure}
+
+Mỗi mẫu nét bút được đổi thành ảnh $8\times8$ bằng đúng hàm của chương trình viết số ở mục~\ref{sec:veso} (Hình~\ref{fig:netbut}). Cách xử lý thống nhất này giảm khác biệt về biểu diễn đầu vào giữa huấn luyện và ứng dụng nhận dạng trực tiếp.
+\begin{figure}[!htbp]\centering\includegraphics[width=.92\textwidth]{net_but}
+\caption{Minh họa tiền xử lý hai mẫu nét bút, chữ số 3 và 7.}\label{fig:netbut}\end{figure}
+
+Tập digits của scikit-learn chính là 1797 ảnh kiểm tra của bộ thứ nhất \cite{sklearn}. Vì thế không được cộng digits vào phần huấn luyện, để tránh đưa mẫu kiểm tra vào quá trình huấn luyện. Cách chia dữ liệu được nêu ở Bảng~\ref{tab:chia}.
+\begin{table}[!htbp]\centering
+\caption{Cách chia dữ liệu}\label{tab:chia}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X l}\toprule
+Tập & Chữ trên giấy & Nét bút & Dùng để\\\midrule
+Huấn luyện & 3059 & 5996, trọng số 0,6 & Cập nhật trọng số\\
+Kiểm định & 764 & 1498 & Chọn hạt giống\\
+Kiểm tra & 1797 (digits), 13 người viết khác & 3498, 14 người viết khác & Báo cáo kết quả cuối\\\bottomrule
+\end{tabularx}\end{table}
+
+Phần huấn luyện còn thêm 300 số 1 tổng hợp, vẽ bằng một nét gần thẳng đứng. Mô hình học không có các mẫu này chỉ nhận đúng 31\% số 1 một nét thẳng. Không có mẫu nào xuất hiện ở cả phần huấn luyện lẫn phần kiểm tra của cùng một bộ. Ngoài hai bộ trên, có thể dùng thêm các nguồn ở Bảng~\ref{tab:nguonkhac}.
+\begin{table}[!htbp]\centering
+\caption{Các nguồn dữ liệu khác có thể dùng}\label{tab:nguonkhac}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X}\toprule
+Nguồn & Quy mô & Ghi chú\\\midrule
+MNIST \cite{mnist} & 70\,000 ảnh $28\times28$ & Phải thu nhỏ về $8\times8$. Thử nghiệm sơ bộ với mạng này đạt khoảng 77\%\\
+EMNIST Digits \cite{emnist} & 280\,000 ảnh $28\times28$ & Cùng định dạng MNIST\\
+Chữ tự viết & Tùy chọn & Lưu từ \code{ve\_so.py} vào \code{results/chu\_viet.csv}\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Chuẩn hóa và nhị phân hóa ảnh}\label{sec:chuanhoa}
+Một số ảnh $8\times8$ có vùng chữ hẹp hoặc nghiêng, làm giảm số điểm ảnh biểu diễn nét chữ. Bước tiền xử lý trên PC chuẩn hóa hình dạng và vị trí của chữ trước khi gửi xuống IP (Hình~\ref{fig:chuanhoa}):
+\begin{enumerate}
+\item \textbf{Nắn thẳng:} tính độ nghiêng từ mô-men bậc hai rồi dịch từng hàng cho chữ đứng thẳng.
+\item \textbf{Căn bề rộng:} giãn ngang tối đa 1,6 lần để nét chữ trải ra cả 8 cột.
+\item \textbf{Nhị phân hóa:} điểm ảnh từ 7 trở lên thành bit 1. Ảnh gọn trong 64 bit, tức hai lần ghi thanh ghi 32 bit.
+\end{enumerate}
+Cùng một hàm \code{chuan\_hoa()} được dùng khi huấn luyện, khi kiểm thử trên kit và trong chương trình viết số. Phần cứng không thay đổi. Ngưỡng 7 được chọn bằng kiểm định chéo (Bảng~\ref{tab:nguong}).
+\begin{figure}[!htbp]\centering\includegraphics[width=.86\textwidth]{chuan_hoa}
+\caption{Minh họa các bước xử lý năm ảnh nghiêng trong tập digits.}\label{fig:chuanhoa}\end{figure}
+\begin{table}[!htbp]\centering
+\caption{Kết quả kiểm định chéo theo ngưỡng nhị phân hóa ảnh (\%).}\label{tab:nguong}
+\begin{tabular}{rrrrr}\toprule
+Ngưỡng & Digits & Nét bút & Trung bình & Độ lệch chuẩn\\\midrule
+3 & 91,37 & 89,52 & 90,45 & 0,61\\
+5 & 93,04 & 90,38 & 91,71 & 0,63\\
+7 & 93,49 & 91,21 & 92,35 & 0,80\\
+9 & 91,71 & 90,51 & 91,11 & 0,43\\
+11 & 88,99 & 88,02 & 88,50 & 0,94\\
+\bottomrule\end{tabular}\end{table}
+
+\section{Cấu hình huấn luyện}
+Các tham số huấn luyện trong \code{train\_bnn.py} được liệt kê ở Bảng~\ref{tab:cauhinh}.
+\begin{table}[!htbp]\centering
+\caption{Tham số huấn luyện trong \code{train\_bnn.py}}\label{tab:cauhinh}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{58mm} X}\toprule
+Tham số & Giá trị\\\midrule
+Thư viện & numpy, scikit-learn\\
+Hàm mất mát & Softmax cross-entropy, điểm lớp ra nhân 0,35\\
+Bộ tối ưu & Adam, tốc độ học 0,03 giảm theo hàm cosine\\
+Số epoch, số bước mỗi epoch, kích thước lô & 100, 94, 64\\
+Nhiễu thêm vào ảnh & Gauss, độ lệch chuẩn 2; độ dày nét bút thay đổi ngẫu nhiên từ 4,5 đến 6,5\\
+Trung bình trượt trọng số (EMA) & Hệ số 0,99\\
+Tinh chỉnh số nguyên & 20 vòng, nhiễu độ lệch chuẩn 1\\
+Số lần chạy cuối & 10 hạt giống, chọn hạt giống 2 theo hai tập kiểm định\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Tinh chỉnh trên số nguyên.} Khi đổi từ trọng số thực sang bit, một phần độ chính xác bị mất. Bước cuối vì vậy làm việc thẳng trên mô hình số nguyên: thử đảo từng bit trọng số hoặc cộng trừ 1 vào từng ngưỡng, và chỉ giữ thay đổi làm giảm hàm mất mát.
+
+Hình~\ref{fig:donggop} so sánh độ chính xác kiểm định giữa các cấu hình. Khi bổ sung dữ liệu nét bút, độ chính xác trên tập chữ giấy giảm khoảng 3,5 điểm phần trăm. Cấu hình có chuẩn hóa ảnh đạt độ chính xác cao hơn cấu hình ban đầu trên tập chữ giấy. Bước tinh chỉnh bit cải thiện điểm kiểm định trung bình khoảng 0,5 điểm phần trăm.
+\begin{figure}[!htbp]\centering\includegraphics[width=.9\textwidth]{dong_gop}
+\caption{Độ chính xác kiểm định theo cấu hình tiền xử lý và huấn luyện.}\label{fig:donggop}\end{figure}
+
+\section{Chống overfit}
+\begin{enumerate}
+\item \textbf{Tách người viết.} Mỗi tập kiểm tra gồm những người không có mặt trong phần huấn luyện của cùng bộ, nhằm đánh giá khả năng nhận dạng chữ viết của các người viết ngoài tập huấn luyện của bộ dữ liệu đó.
+\item \textbf{Kiểm định chéo theo khối.} Mỗi bộ được chia thành 5 khối liền nhau thay vì xáo ngẫu nhiên. Cách chia theo khối nhằm hạn chế sự phân tán các mẫu liền nhau vào cả phần huấn luyện và phần kiểm định; cách chia này không thay thế việc phân nhóm theo định danh người viết.
+\item \textbf{Biến đổi dữ liệu lúc học.} Ảnh được cộng nhiễu trước khi nhị phân hóa và độ dày nét bút được thay đổi nhằm tăng tính đa dạng của dữ liệu huấn luyện.
+\item \textbf{Trung bình trượt trọng số.} Mô hình sử dụng trung bình trượt trọng số tại epoch cuối thay vì chọn epoch theo điểm kiểm định cao nhất.
+\item \textbf{Tách biệt tập kiểm tra.} Hai tập kiểm tra không tham gia chọn tham số hay chọn mô hình.
+\end{enumerate}
+Ảnh hưởng của từng biện pháp được đánh giá bằng kiểm định chéo 5 khối (Bảng~\ref{tab:cv}).
+\begin{table}[!htbp]\centering
+\caption{Ảnh hưởng của từng biện pháp qua kiểm định chéo 5 khối}\label{tab:cv}
+\setlength{\tabcolsep}{5pt}\begin{tabular}{lrrrrr}\toprule
+Cấu hình & Huấn luyện & Chữ giấy & Nét bút & TB kiểm định & Chênh\\\midrule
+Cấu hình đã chọn & 92,9\% & 93,5\% & 91,2\% & 92,3\% & 0,6\\
+Bỏ nhiễu & 93,3\% & 93,4\% & 91,1\% & 92,3\% & 1,0\\
+Bỏ số 1 tổng hợp & 93,2\% & 93,4\% & 91,4\% & 92,4\% & 0,9\\
+Bỏ tinh chỉnh bit & 92,4\% & 92,8\% & 90,9\% & 91,8\% & 0,6\\
+Bỏ tinh chỉnh và chuẩn hóa & 87,7\% & 86,9\% & 86,8\% & 86,8\% & 0,9\\\bottomrule
+\end{tabular}\end{table}
+
+Chênh lệch điểm trung bình giữa huấn luyện và kiểm định trong cấu hình đã chọn là 0,6 điểm phần trăm. Đường học ở Hình~\ref{fig:duonghoc} thể hiện diễn biến của hai chỉ số này; chênh lệch nhỏ chưa đủ để loại trừ quá khớp. Khảo sát kích thước lớp ẩn cho thấy: cùng cách học nhưng chưa tinh chỉnh bit, mạng 64-64-10 đạt 93,8\% và 64-128-10 đạt 94,8\%, so với 91,8\% của 64-32-10. Đề tài giữ 32 nơ-ron ẩn theo đúng đề bài.
+\begin{figure}[!htbp]\centering\includegraphics[width=.9\textwidth]{duong_hoc}
+\caption{Diễn biến độ chính xác trong quá trình huấn luyện mô hình.}\label{fig:duonghoc}\end{figure}
+
+\section{Chuyển sang số nguyên}
+Sau huấn luyện, mô hình chỉ còn bốn tệp số nguyên nạp vào ROM (Bảng~\ref{tab:rom}).
+\begin{table}[!htbp]\centering
+\caption{Dữ liệu nạp vào ROM}\label{tab:rom}
+\begin{tabular}{llrrr}\toprule
+Tệp & Nội dung & Kích thước & Tổng bit & Khoảng giá trị\\\midrule
+\code{w1.mem} & Trọng số lớp ẩn & $32\times64$ bit & 2048 & 0 hoặc 1\\
+\code{th.mem} & Ngưỡng lớp ẩn & $32\times7$ bit & 224 & 26 đến 40\\
+\code{w2.mem} & Trọng số lớp ra & $10\times32$ bit & 320 & 0 hoặc 1\\
+\code{b2.mem} & Độ lệch lớp ra (int8) & $10\times8$ bit & 80 & $-1$ đến 2\\\midrule
+\textbf{Tổng} & & & \textbf{2672} & 334 byte\\\bottomrule
+\end{tabular}\end{table}
+
+Quy ước chung cho cả Python, RTL và phần mềm C: bit thứ $i$ của từ nhớ ứng với điểm ảnh hoặc nơ-ron thứ $i$.
+
+Hình~\ref{fig:trongso} thể hiện các trọng số của 32 nơ-ron ẩn. Mỗi nơ-ron tạo một đặc trưng nhị phân bằng cách so sánh kết quả popcount với ngưỡng tương ứng. Lớp ra kết hợp 32 đặc trưng này để tính điểm cho mười lớp chữ số. Hình~\ref{fig:motanh} minh họa các giá trị trung gian của một mẫu đầu vào.
+\begin{figure}[!htbp]\centering\includegraphics[width=.9\textwidth]{trong_so}
+\caption{Trọng số nhị phân và ngưỡng của 32 nơ-ron lớp ẩn sau huấn luyện.}\label{fig:trongso}\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=.92\textwidth]{mot_anh}
+\caption{Minh họa tính toán một mẫu qua mạng, từ 64 bit vào đến điểm của 10 chữ số.}\label{fig:motanh}\end{figure}
+
+\section{Kết quả huấn luyện}
+Bảng~\ref{tab:ketqua} so sánh BNN với các mạng số thực học trên cùng dữ liệu.
+\begin{table}[!htbp]\centering
+\caption{Độ chính xác, cùng một cách chia dữ liệu}\label{tab:ketqua}
+\small\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r}\toprule
+Mô hình & Huấn luyện & Kiểm tra digits & Kiểm tra nét bút\\\midrule
+MLP 64-32-10 số thực, ảnh xám & 98,8\% & 96,9 $\pm$ 0,3\% & 95,2 $\pm$ 0,1\%\\
+MLP 64-16-10 số thực, ảnh xám & 97,7\% & 95,9 $\pm$ 0,3\% & 94,3 $\pm$ 0,3\%\\
+MLP 64-32-10 số thực, ảnh 1 bit & 99,0\% & 93,5 $\pm$ 0,1\% & 92,4 $\pm$ 0,1\%\\
+BNN 64-32-10, trung bình 10 hạt giống & 92,9 $\pm$ 0,2\% & 91,4 $\pm$ 0,3\% & 89,1 $\pm$ 0,6\%\\
+\textbf{BNN 64-32-10 đưa vào phần cứng} & \textbf{92,9\%} & \textbf{91,8\% (1650/1797)} & \textbf{89,4\% (3128/3498)}\\\bottomrule
+\end{tabularx}\end{table}
+
+Các mạng số thực chạy 5 lần, dùng cùng dữ liệu UCI và cùng cách chuẩn hóa. Mô hình đưa vào phần cứng đạt 93,5\% trên tập kiểm định chữ giấy và 91,0\% trên tập kiểm định nét bút. Với 1000 số 1 một nét thẳng, sinh khác với lúc học, mô hình nhận đúng toàn bộ.
+
+Cùng ảnh 1 bit, độ chính xác của BNN thấp hơn mạng số thực 1,7 điểm với digits và 3,0 điểm với nét bút. So với mạng số thực ảnh xám, khoảng cách là 5,1 và 5,8 điểm, trong đó hơn một nửa với digits là do ảnh chỉ còn 1 bit.
+
+% ===== CHƯƠNG 4 =====
+\chapter{THIẾT KẾ PHẦN CỨNG}\label{ch:phancung}
+\section{Mô hình hệ thống}
+Kit Arty A7-35T không có vi xử lý cứng, nên đề tài dùng mạch \code{uart\_axil} làm chủ bus AXI4-Lite thay cho vi xử lý (Hình~\ref{fig:hethong}). PC chuẩn hóa, nhị phân hóa ảnh rồi gửi 64 bit qua cáp USB. Mạch \code{uart\_axil} đổi chuỗi byte thành lệnh ghi, đọc thanh ghi của \code{bnn\_ip} và trả kết quả về PC.
+\begin{figure}[!htbp]\centering\includegraphics[width=.95\textwidth]{mo_hinh_he_thong}
+\caption{Sơ đồ minh họa mô hình hệ thống (system model) trên kit Arty A7-35T.}\label{fig:hethong}\end{figure}
+
+Cấu trúc này cho phép kiểm thử các chức năng của IP thông qua giao tiếp AXI4-Lite. Khi tích hợp với vi xử lý, chẳng hạn MicroBlaze, cần kết nối chủ bus tương ứng và kiểm thử giao dịch trong hệ thống mới.
+
+\section{Phân chia mô-đun}
+Thiết kế gồm sáu tệp Verilog (Bảng~\ref{tab:modun}), ghép với nhau như Hình~\ref{fig:phancap}.
+\begin{table}[!htbp]\centering
+\caption{Các mô-đun Verilog}\label{tab:modun}
+\begin{tabularx}{\textwidth}{l l X}\toprule
+Mô-đun & Tệp & Chức năng\\\midrule
+\code{arty\_top} & \code{rtl/arty\_top.v} & Mức đỉnh cho kit, nối UART, \code{bnn\_ip} và đèn LED\\
+\code{uart\_axil} & \code{rtl/uart\_axil.v} & Đổi lệnh UART thành giao dịch AXI4-Lite\\
+\code{uart\_rx}, \code{uart\_tx} & \code{rtl/uart.v} & Nhận, phát UART 8N1\\
+\code{bnn\_ip} & \code{rtl/bnn\_ip.v} & IP của đề tài: giao tiếp AXI4-Lite, thanh ghi, ngắt\\
+\code{bnn\_core} & \code{rtl/bnn\_core.v} & FSM, ROM, XNOR, so ngưỡng, argmax\\
+\code{popcount64} & \code{rtl/popcount64.v} & Đếm bit 1 của từ 64 bit trong 2 nhịp\\\bottomrule
+\end{tabularx}\end{table}
+\begin{figure}[!htbp]\centering\includegraphics[width=.92\textwidth]{phan_cap}
+\caption{Sơ đồ minh họa phân cấp mô-đun và các tín hiệu AXI4-Lite chính.}\label{fig:phancap}\end{figure}
+
+\section{Kiến trúc lõi}
+Lõi xử lý mỗi chu kỳ một nơ-ron, với đủ 64 đầu vào cùng lúc (Hình~\ref{fig:loi}). Lớp ra chỉ có 32 đầu vào nên 32 bit cao bị che về 0 trước khi đếm. Khối XNOR và popcount nhờ đó được dùng lại cho cả hai lớp.
+\begin{figure}[!htbp]\centering\includegraphics[width=.95\textwidth]{so_do_loi}
+\caption{Sơ đồ minh họa nguyên lý lõi \code{bnn\_core}.}\label{fig:loi}\end{figure}
+
+Đường ống gồm bốn tầng:
+\begin{enumerate}
+\item T0 đọc trọng số và ngưỡng (hoặc độ lệch) từ ROM.
+\item T1 tính XNOR và đếm bit trong 8 nhóm, mỗi nhóm 8 bit.
+\item T2 cộng 8 kết quả nhóm bằng cây cộng ba tầng, ra số 7 bit từ 0 đến 64.
+\item T3 so ngưỡng rồi ghi một bit lớp ẩn, hoặc cộng độ lệch rồi cập nhật điểm lớn nhất.
+\end{enumerate}
+Phần quyết định của lõi được trích ở Listing~\ref{lst:loi}; mã nguồn đầy đủ ở Phụ lục~\ref{ch:phuluc}.
+\needspace{5cm}
+\begin{lstlisting}[language=Verilog,caption={XNOR, popcount, so ngưỡng và cộng độ lệch trong bnn\_core.v},label=lst:loi]
+wire [63:0] match = ~(opnd ^ w0) & mask;
+popcount64 u_pop (.clk(clk), .d(match), .cnt(pc));
+wire              act = (pc >= c2[6:0]);
+wire signed [8:0] s   = $signed({2'b00, pc}) + $signed(c2);
+\end{lstlisting}
+Khi hai chữ số bằng điểm nhau, mạch giữ chữ số nhỏ hơn. Quy tắc này tương ứng với cách xử lý của hàm \code{argmax} trong numpy, qua đó thống nhất cách xử lý trường hợp bằng điểm giữa RTL và mô hình Python.
+
+\section{Máy trạng thái}
+Máy trạng thái ở Hình~\ref{fig:fsm} phát lần lượt 32 nơ-ron lớp ẩn và 10 nơ-ron lớp ra. \code{S\_D1} và \code{S\_D2} là hai trạng thái chờ đường ống xả hết. Thiếu \code{S\_D1}, lớp ra sẽ đọc lớp ẩn khi các bit cuối chưa kịp ghi.
+\begin{figure}[!htbp]\centering\includegraphics[width=.95\textwidth]{may_trang_thai}
+\caption{Sơ đồ minh họa máy trạng thái điều khiển.}\label{fig:fsm}\end{figure}
+
+\section{Định thời và độ trễ}
+Lịch hoạt động của bốn tầng được vẽ ở Hình~\ref{fig:lich}. Số chu kỳ từ lúc nhận \code{start} đến lúc có \code{done} là
+\begin{equation}
+N_{ck}=1+32+3+10+3+1=50,\qquad t=\frac{50}{f_{clk}}=0{,}5\ \text{µs với } f_{clk}=100\ \text{MHz}.
+\end{equation}
+\begin{figure}[!htbp]\centering\includegraphics[width=.95\textwidth]{lich_duong_ong}
+\caption{Sơ đồ lịch hoạt động dự kiến theo kiến trúc đường ống.}\label{fig:lich}\end{figure}
+
+Ảnh kế tiếp có thể bắt đầu ngay trong chu kỳ \code{done} lên 1. Riêng lõi vì vậy đạt tối đa 2 triệu ảnh mỗi giây ở 100~MHz, chưa tính thời gian ghi ảnh qua AXI.
+
+\section{Bản đồ thanh ghi}
+Vi xử lý hoặc \code{uart\_axil} điều khiển IP qua tám thanh ghi ở Bảng~\ref{tab:thanhghi}.
+\begin{table}[!htbp]\centering
+\caption{Thanh ghi AXI4-Lite của \code{bnn\_ip}}\label{tab:thanhghi}
+\begin{tabularx}{\textwidth}{l l l X}\toprule
+Địa chỉ & Tên & Truy cập & Ý nghĩa\\\midrule
+\code{0x00} & CTRL & Ghi & Bit 0: START. Bit 1: xóa DONE và ngắt\\
+\code{0x04} & STATUS & Đọc & Bit 0: BUSY. Bit 1: DONE, giữ đến khi xóa hoặc START mới\\
+\code{0x08} & IMG\_LO & Đọc, ghi & Điểm ảnh 0 đến 31\\
+\code{0x0C} & IMG\_HI & Đọc, ghi & Điểm ảnh 32 đến 63\\
+\code{0x10} & RESULT & Đọc & Bit 3:0: chữ số. Bit 24:16: điểm lớn nhất, có dấu\\
+\code{0x14} & HIDDEN & Đọc & 32 bit lớp ẩn, dùng để gỡ lỗi\\
+\code{0x18} & CYCLES & Đọc & Số chu kỳ của lần chạy gần nhất\\
+\code{0x1C} & ID & Đọc & \code{0x424E4E31}, mã ASCII của ``BNN1''\\\bottomrule
+\end{tabularx}\end{table}
+
+Mỗi kênh AXI truyền dữ liệu khi VALID và READY cùng bằng 1 \cite{axi}. Vỏ bọc nhận địa chỉ và dữ liệu ghi trong cùng một chu kỳ. Ảnh được chốt lúc START, nên phần mềm có thể ghi ảnh mới khi lõi đang chạy. START gửi lúc BUSY sẽ bị bỏ qua.
+
+\section{Giao thức điều khiển từ PC}
+PC đọc, ghi thanh ghi bằng hai lệnh UART ở Bảng~\ref{tab:uart}.
+\begin{table}[!htbp]\centering
+\caption{Lệnh UART, 115200 baud, 8N1, byte thấp gửi trước}\label{tab:uart}
+\begin{tabular}{lll}\toprule
+Lệnh & PC gửi & Kit trả\\\midrule
+Ghi thanh ghi & `W', địa chỉ, 4 byte dữ liệu & `K'\\
+Đọc thanh ghi & `R', địa chỉ & 4 byte dữ liệu\\\bottomrule
+\end{tabular}\end{table}
+
+Trình tự cho mỗi ảnh:
+\begin{enumerate}
+\item Ghi IMG\_LO và IMG\_HI.
+\item Ghi 1 vào CTRL để phát START.
+\item Đọc STATUS, cần thấy DONE = 1 và BUSY = 0.
+\item Đọc RESULT và CYCLES.
+\end{enumerate}
+PC gửi 24 byte yêu cầu và nhận 15 byte phản hồi cho mỗi mẫu. Thời gian truyền 24 byte ở 115200 baud, 8N1, khoảng 2,1~ms, lớn hơn thời gian suy luận 0,5~µs của lõi. Tốc độ xử lý toàn hệ thống còn phụ thuộc vào truyền UART và thời gian xử lý trên PC. Giao dịch chưa hoàn tất được hủy sau thời gian chờ khoảng 21~ms để đồng bộ lại giao thức.
+
+% ===== CHƯƠNG 5 =====
+\chapter{MÔ PHỎNG VÀ KIỂM CHỨNG}\label{ch:mophong}
+\section{Mô phỏng chức năng trên Vivado XSim}
+Phép kiểm chứng sử dụng Vivado 2026.1, project \code{bnn\_sim}, testbench \code{tb\_bnn\_ip.v} và mã RTL của IP. Testbench tự kiểm tra giao dịch AXI4-Lite, so chữ số nhận dạng và điểm số với đáp án Python từ \code{img.mem} và \code{exp.mem}. Bảng~\ref{tab:phepthu} tổng hợp các phép kiểm tra và kết quả mô phỏng. Testbench sử dụng đồng hồ có chu kỳ 10 ns (100 MHz).
+\begin{table}[H]\centering
+\caption{Phép kiểm tra RTL IP trên Vivado XSim}\label{tab:phepthu}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{55mm}}\toprule
+Phép thử & Kết quả\\\midrule
+Đọc ID và ghi từng byte bằng WSTRB & Đạt\\
+Chạy 100 ảnh qua AXI4-Lite, so kết quả với Python & 0 lỗi, PASS\\
+Đổi ảnh và gửi START khi BUSY & Kết quả đang chạy không đổi\\
+Đọc DONE và IRQ, sau đó xóa DONE & Đạt\\
+Đọc thanh ghi CYCLES ở ảnh đầu & 50 chu kỳ\\
+Thời điểm kết thúc mô phỏng & 66\,250 ns\\\bottomrule
+\end{tabularx}\end{table}
+\noindent Trích nhật ký XSim:
+\begin{verbatim}
+CYCLES = 50
+AXI4-Lite: 100 anh, 0 loi
+PASS
+$finish called at time : 66250 ns
+\end{verbatim}
+Phép thử kiểm tra RTL của IP qua testbench. Mô phỏng hệ thống Block Design đã kết nối với AXI master nằm ngoài phạm vi phép thử này.
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{xsim_console}
+\caption{Kết quả mô phỏng trên Vivado XSim: 100 ảnh, 0 lỗi, PASS.}\label{fig:xsimconsole}\end{figure}
+
+\section{Dạng sóng và phân tích giao dịch AXI4-Lite}
+Hình~\ref{fig:xsimwave} thể hiện dạng sóng mô phỏng của lõi BNN trên Vivado XSim. Các hình~\ref{fig:axiwave} và~\ref{fig:axiresp} trình bày các tín hiệu giao tiếp AXI4-Lite trong cùng phép thử. Trong khoảng 0--900 ns của ảnh đầu, \code{start} lên tại 235 ns, \code{busy} lên tại 245 ns và xuống tại 735 ns, đồng thời \code{done} lên trong một chu kỳ. Thời gian từ cạnh lên của \code{start} đến cạnh lên của \code{done} là 500 ns. \code{cycles} chốt giá trị 50 tại 745 ns, \code{digit} = 0, \code{score} = 29. Ngắt \code{irq} lên tại 745 ns và xuống tại 865 ns sau khi xóa cờ hoàn thành.
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{xsim_core}
+\caption{Dạng sóng start, busy, done, digit, score, cycles và irq của \code{tb\_bnn\_ip}.}\label{fig:xsimwave}\end{figure}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{xsim_axi}
+\caption{Dạng sóng địa chỉ và tín hiệu bắt tay đọc/ghi AXI4-Lite.}\label{fig:axiwave}\end{figure}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{xsim_axi_resp}
+\caption{Dạng sóng dữ liệu đọc, phản hồi AXI4-Lite và ngắt irq.}\label{fig:axiresp}\end{figure}
+
+Testbench ghi ảnh vào \code{0x08} và \code{0x0C}, sau đó ghi CTRL tại \code{0x00} để bắt đầu. Khi IP đang bận, testbench cố ý ghi ảnh mới và START; phép so với đáp án xác nhận kết quả đang xử lý không đổi. Testbench đọc STATUS tại \code{0x04} đến khi DONE lên rồi đọc RESULT tại \code{0x10}. Độ chính xác nhận dạng được đánh giá riêng bằng nhãn thật của các tập dữ liệu; PASS của testbench chỉ xác nhận sự khớp giữa RTL và mô hình tham chiếu.
+ 
+\section{Độ chính xác theo từng chữ số}
+Hình~\ref{fig:cmdigits} là ma trận nhầm lẫn trên tập digits. Trong 147 lỗi, chữ số 9 chiếm 35 lỗi và chữ số 8 chiếm 28 lỗi. Lỗi hay gặp nhất là 8 bị nhầm thành 1 (20 ảnh), có thể do hai vòng tròn bị lấp kín khi ảnh chỉ còn 1 bit.
+\begin{figure}[!htbp]\centering\includegraphics[width=.8\textwidth]{ma_tran_digits}
+\caption{Ma trận nhầm lẫn từ kết quả mô hình trên 1797 ảnh digits.}\label{fig:cmdigits}\end{figure}
+
+Trong tập nét bút, chữ số 8 có tỉ lệ nhận đúng thấp nhất (Bảng~\ref{tab:butchuso}). Theo Hình~\ref{fig:cmbut}, lỗi nhiều nhất là 3 bị nhầm thành 9, với 32 mẫu. Số 1 bị nhầm thành 2 ở 29 mẫu, có thể do cách viết có móc và gạch chân. Hình~\ref{fig:anhsai} trình bày một số mẫu nhận dạng sai.
+\begin{table}[!htbp]\centering
+\caption{Tỉ lệ nhận đúng trên 3498 mẫu nét bút kiểm tra (đơn vị: \%)}\label{tab:butchuso}
+\begin{tabular}{lrrrrrrrrrr}\toprule
+Chữ số & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\\midrule
+Tỉ lệ đúng & 100 & 86 & 92 & 88 & 92 & 88 & 90 & 88 & 83 & 86\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering\includegraphics[width=.8\textwidth]{ma_tran_but}
+\caption{Ma trận nhầm lẫn từ kết quả mô hình trên 3498 mẫu nét bút.}\label{fig:cmbut}\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=.92\textwidth]{anh_sai}
+\caption{Minh họa một số mẫu nhận sai của mô hình, ghi theo dạng nhãn thật $\to$ nhãn dự đoán.}\label{fig:anhsai}\end{figure}
+
+% ===== CHƯƠNG 6 =====
+\chapter{TRIỂN KHAI TRÊN KIT ARTY A7-35T}\label{ch:kit}
+\section{Thiết bị và phần mềm}
+Cấu hình thử nghiệm được nêu ở Bảng~\ref{tab:thietbi}, cách gán chân ở Bảng~\ref{tab:chan}.
+\begin{table}[!htbp]\centering
+\caption{Cấu hình thử nghiệm}\label{tab:thietbi}
+\begin{tabularx}{\textwidth}{l X}\toprule
+Hạng mục & Thông tin\\\midrule
+Kit & Digilent Arty A7-35T \cite{arty}\\
+Chip & \code{xc7a35ticsg324-1L}: 20\,800 LUT và 41\,600 flip-flop, 90 DSP\\
+Xung nhịp & 100 MHz, lấy trực tiếp từ dao động trên kit\\
+Kết nối PC & Một cáp micro-USB, vừa nạp JTAG vừa làm cổng UART\\
+Phần mềm tổng hợp & AMD Vivado 2026.1\\
+Máy tính, hệ điều hành & \maytinh\\\bottomrule
+\end{tabularx}\end{table}
+\begin{table}[!htbp]\centering
+\caption{Gán chân theo tệp mẫu của Digilent \cite{xdc}}\label{tab:chan}
+\begin{tabular}{lll}\toprule
+Tín hiệu & Chân & Chức năng\\\midrule
+\code{CLK100MHZ} & E3 & Xung nhịp 100 MHz\\
+\code{ck\_rst} & C2 & Nút RESET, tích cực mức thấp\\
+\code{uart\_txd\_in} & A9 & Dữ liệu từ PC tới FPGA\\
+\code{uart\_rxd\_out} & D10 & Dữ liệu từ FPGA về PC\\
+\code{led[0]} đến \code{led[3]} & H5, J5, T9, T10 & LD4 đến LD7, chữ số vừa nhận\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Các bước nạp và test}
+\begin{enumerate}
+\item Mở project \code{bnn\_sim} và chạy Behavioral Simulation bằng XSim; kiểm tra 100 ảnh, 0 lỗi, PASS.
+\item Tạo bitstream: \lenh{vivado -mode batch -source vivado/build.tcl}. Script tự dừng nếu không đạt định thời 100 MHz.
+\item Cắm cáp USB, nạp kit: \lenh{vivado -mode batch -source vivado/program.tcl}. Đèn DONE phải sáng.
+\item Xem tên cổng COM: \lenh{python python/test_kit.py --list}.
+\item Chạy cả tập kiểm tra: \lenh{python python/test_kit.py --port COM5}, thay COM5 cho đúng máy. Thêm \lenh{--tap but} để chạy 3498 mẫu nét bút.
+\item Hiện từng ảnh khi trình diễn: thêm \lenh{--show 5}.
+\item Thử chữ tự viết: mở \lenh{python python/ve_so.py}, chọn đúng cổng COM và viết trực tiếp.
+\end{enumerate}
+Phép thử đạt khi số ảnh lệch so với mô phỏng bằng 0, kể cả ở những ảnh mô hình nhận sai. Khi phát hiện sai khác, cần kiểm tra phiên bản mô hình, dữ liệu ROM, logic phần cứng và giao tiếp truyền dữ liệu.
+
+\begin{figure}[!htbp]\centering\includegraphics[width=.65\textwidth]{anh_thuc_hanh/Vivado_Programmed.png}
+\caption{Trạng thái thiết bị trong Hardware Manager sau khi nạp bitstream: \code{xc7a35t\_0} hiển thị Programmed.}\label{fig:programmed}\end{figure}
+
+\section{Tài nguyên và định thời}
+Thiết kế mức đỉnh đã chạy Synthesis và Implementation thành công trên Vivado 2026.1 (Windows). Báo cáo sử dụng tài nguyên ghi nhận 554 Slice LUTs (2,66\% trên 20\,800 LUT), trong đó 534 LUT logic và 20 LUT làm bộ nhớ; 589 thanh ghi (1,42\% trên 41\,600 thanh ghi), 190 slice, 8 I/O và 1 BUFGCTRL. Riêng khối \code{bnn\_ip} sử dụng 372 Slice LUTs, 405 thanh ghi, 364 LUT logic và 8 LUT làm bộ nhớ.
+Bảng~\ref{tab:tainguyen} liệt kê tài nguyên sử dụng, Bảng~\ref{tab:dinhthoi} là định thời và công suất.
+\begin{table}[!htbp]\centering
+\caption{Tài nguyên sau Implementation trên Vivado 2026.1}\label{tab:tainguyen}
+\begin{tabular}{lrrr}\toprule
+Tài nguyên & Khối BNN IP & Toàn thiết kế & Tỉ lệ trên chip\\\midrule
+Slice LUT & 372 & 554 & 2,66\%\\
+LUT logic & 364 & 534 & 2,57\%\\
+LUT bộ nhớ & 8 & 20 & --\\
+Thanh ghi & 405 & 589 & 1,42\%\\
+BRAM & -- & 0 & --\\
+DSP & -- & 0 & --\\\bottomrule
+\end{tabular}\end{table}
+
+Báo cáo \code{arty\_top\_utilization\_placed.rpt} xác nhận 12 SRL16E (8 LUT vật lý dùng làm SRL), 12 RAMD64E (12 LUT RAM phân tán), 0 BRAM và 0 DSP. Các thông số này mô tả thiết kế sau đặt tuyến.
+\begin{table}[!htbp]\centering
+\caption{Định thời và công suất sau đặt tuyến}\label{tab:dinhthoi}
+\begin{tabular}{lr}\toprule
+Thông số & Giá trị\\\midrule
+Chu kỳ ràng buộc & 10 ns\\
+Độ dư thiết lập xấu nhất (WNS) & \vWNS{} ns\\
+Tần số tối đa ước tính: $1000/(10-\mathrm{WNS})$ & \vFmax{} MHz\\
+Công suất tổng & \vPtong{} W\\ Công suất động & \vPdong{} W\\\bottomrule
+\end{tabular}\end{table}
+
+Kết quả kiểm tra DRC sau đặt tuyến ghi nhận 0 vi phạm.
+
+Kết quả Design Timing Summary cho thấy TNS và THS bằng 0 ns, WHS bằng 0,088 ns, WPWS bằng 3,750 ns và không có endpoint vi phạm trong các nhóm kiểm tra tương ứng. Tần số tối đa là ước tính từ WNS tại chu kỳ 10 ns, chưa phải tần số đã được chạy thử. Công suất tĩnh ước tính 0,062 W (86\%), công suất động 0,010 W (14\%); nhiệt độ mối nối 25,3$^\circ$C ở môi trường 25$^\circ$C. Mức tin cậy của Vivado là Medium; chưa đo công suất bằng thiết bị thực tế.
+
+\section{Đóng gói IP để tái sử dụng}
+Khối cần đóng gói là \code{bnn\_ip}, độc lập với mức đỉnh \code{arty\_top} và cầu UART. Gói IP cung cấp giao tiếp AXI4-Lite 32 bit, cửa sổ thanh ghi 32 byte, clock 100 MHz, reset mức thấp và IRQ mức cao. Mã nguồn đóng gói riêng trong \code{vivado/ip\_src} tích hợp 84 từ ROM từ bốn tệp tham số mô hình để tránh phụ thuộc đường dẫn tệp khi tích hợp IP. Mã nguồn đóng gói được tổ chức riêng với mã nguồn của thiết kế mức đỉnh trên kit.
+\begin{enumerate}
+\item Chạy \code{vivado/package\_ip.tcl} trong một phiên Vivado mới để tạo IP và repository riêng.
+\item Kiểm tra Ports and Interfaces, Addressing and Memory, Review and Package; xác nhận IP nằm trong IP Catalog.
+\item Chạy \code{vivado/demo\_ip.tcl} để tạo project Block Design riêng chứa IP. Đây chỉ là minh họa khối IP chưa nối hệ thống; cần kết nối clock, reset, AXI master và kiểm thử trước khi sử dụng như một hệ thống.
+\end{enumerate}
+Quá trình đóng gói và tạo project minh họa được thực hiện trên Vivado 2026.1. Gói \code{edu.bnn:user:bnn\_ip:1.0} (revision 2) có tệp \code{component.xml}, kiểm tra integrity đạt. Project \code{bnn\_demo} chứa khối \code{bnn\_ip\_0} lấy từ repository. Mô phỏng XSim với mã RTL đóng gói và \code{tb\_bnn\_ip} đạt 100 ảnh, 0 lỗi, 50 chu kỳ/ảnh, kết thúc tại 66\,250 ns. Đây là kiểm thử RTL của IP, phép mô phỏng không bao gồm hệ thống Block Design đã kết nối.
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{vivado_packager}
+\caption[Thông tin định danh IP trong Vivado]{Thông tin định danh IP trong Vivado: \code{edu.bnn:user:bnn\_ip:1.0}.}\label{fig:packager}\end{figure}
+
+\section{Kết quả trên kit}
+Bảng~\ref{tab:kit} trình bày kết quả thực nghiệm qua cổng COM19. Trên cả hai tập kiểm tra, nhãn dự đoán và điểm số từ FPGA trùng với mô hình tham chiếu. Hình~\ref{fig:cmdkit} thể hiện kết quả của hai lần chạy.
+\begin{table}[!htbp]\centering
+\caption{Kết quả đo bằng \code{test\_kit.py}}\label{tab:kit}
+\begin{tabular}{llr}\toprule
+Phép đo & Mong đợi & Đo được\\\midrule
+Digits: số ảnh lệch so với mô phỏng & 0/1797 & \kDigitsLech\\
+Digits: số ảnh nhận đúng nhãn & 1650/1797 (91,82\%) & \kDigitsDung\\
+Nét bút: số mẫu lệch so với mô phỏng & 0/3498 & \kButLech\\
+Nét bút: số mẫu nhận đúng nhãn & 3128/3498 (89,42\%) & \kButDung\\
+Số chu kỳ mỗi ảnh & 50 & \kChuKy\\
+Thời gian chạy 1797 ảnh & Phụ thuộc giao tiếp & \kThoiGian{} giây\\
+Thời gian chạy 3498 mẫu & Phụ thuộc giao tiếp & 56,0 giây\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{anh_thuc_hanh/CMD_digits_va_net_but.png}
+\caption{Kết quả kiểm thử trên kit qua COM19: digits 1650/1797 (91,82\%), nét bút 3128/3498 (89,42\%), cả hai tập không sai lệch mô hình và đều 50 chu kỳ/mẫu.}\label{fig:cmdkit}\end{figure}
+
+\begin{figure}[!htbp]\centering\hienanh{anh_thuc_hanh/6_kit.png}{.86\textwidth}\caption{Trạng thái LED trên kit Arty A7-35T khi nhận dạng số 3: LD5 và LD4 sáng, LD7 và LD6 tắt (0011).}\label{fig:kit}\end{figure}
+
+
+\section{Chương trình viết số \texorpdfstring{$8\times8$}{8x8}}\label{sec:veso}
+Chương trình \code{ve\_so.py} cho phép viết một chữ số bằng chuột hoặc bút cảm ứng trên PC, rồi nhận dạng ngay trên kit (Hình~\ref{fig:vesokit}). Lệnh mở: \lenh{python python/ve_so.py}.
+\begin{enumerate}
+\item Nắn nghiêng chữ và co giãn vào khung cao 32, rộng tối đa 22 điểm, để chữ to hay nhỏ đều cho ảnh giống nhau.
+\item Tô nét dày 5,5 điểm trên lưới $32\times32$.
+\item Đếm điểm mực trong mỗi ô $4\times4$ để có ảnh $8\times8$, như cách của bộ UCI.
+\item Chuẩn hóa như mục~\ref{sec:chuanhoa}, nhị phân hóa với ngưỡng 7, gửi 64 bit xuống \code{bnn\_ip} và đọc kết quả.
+\item So kết quả của kit với mô hình Python, báo đỏ nếu hai bên khác nhau.
+\end{enumerate}
+
+Người dùng có thể bấm từng ô $8\times8$ để bật hoặc tắt điểm ảnh, rồi xem điểm của mười chữ số thay đổi. Mỗi mẫu lưu kèm nhãn vào \code{results/chu\_viet.csv} để tính tỉ lệ đúng.
+
+Trên 3498 mẫu nét bút của 14 người viết thuộc tập kiểm tra, độ chính xác là 89,4\%. Độ dày nét và bề rộng khung được chọn trên phần huấn luyện của bộ nét bút, không dùng các mẫu kiểm tra. Hình~\ref{fig:vesokit} là chương trình khi đã nối kit; Hình~\ref{fig:kit} thể hiện trạng thái LED mã 0011 tương ứng với số 3. Các ví dụ nhận dạng trực tiếp minh họa hoạt động của hệ thống; số lượng mẫu này chưa đủ để đánh giá độ chính xác đối với chữ viết tự do. Phạm vi thử nghiệm là dữ liệu chuẩn đã xử lý và chữ viết trực tiếp qua giao diện.
+\begin{figure}[H]\centering\hienanh{anh_thuc_hanh/6_ve_so.png}{.85\textwidth}\caption{Kết quả nhận dạng trực tiếp số 3 qua COM19: 29 điểm, 50 chu kỳ, trùng mô hình Python.}\label{fig:vesokit}\end{figure}
+
+Các hình~\ref{fig:gui1}--\ref{fig:gui4} trình bày ba lượt nhận dạng trực tiếp: số 1 đạt 21 điểm, số 2 đạt 27 điểm và số 4 đạt 23 điểm. Mỗi lượt báo 50 chu kỳ và trùng với mô hình Python. Các lượt nhận dạng này minh họa hoạt động của hệ thống với từng mẫu đầu vào.
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{anh_thuc_hanh/GUI_so_1.png}
+\caption{Kết quả nhận dạng số 1: 21 điểm, 50 chu kỳ, trùng mô hình Python.}\label{fig:gui1}\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{anh_thuc_hanh/GUI_so_2.png}
+\caption{Kết quả nhận dạng số 2: 27 điểm, 50 chu kỳ, trùng mô hình Python.}\label{fig:gui2}\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{anh_thuc_hanh/GUI_so_4.png}
+\caption{Kết quả nhận dạng số 4: 23 điểm, 50 chu kỳ, trùng mô hình Python.}\label{fig:gui4}\end{figure}
+
+% ===== CHƯƠNG 7 =====
+\chapter{ĐÁNH GIÁ}\label{ch:danhgia}
+\section{So với mạng int8}
+Bảng~\ref{tab:int8} so sánh IP của đề tài với hai mạng MLP 8 bit làm nhân cộng tuần tự.
+\begin{table}[!htbp]\centering
+\caption{BNN so với MLP int8 làm MAC tuần tự}\label{tab:int8}
+\begin{tabular}{lrrr}\toprule
+Tiêu chí & \code{bnn\_ip} 64-32-10 & MLP int8 64-32-10 & MLP int8 64-16-10\\\midrule
+Phép nhân mỗi ảnh & 0 & 2368 & 1184\\
+Bộ nhớ trọng số (bit) & 2368 & 18\,944 & 9472\\
+Chu kỳ mỗi ảnh & 50 & Ít nhất 2368 & Ít nhất 1184\\
+Độ chính xác với digits & 91,8\% & 96,9\% (*) & 95,9\% (*)\\
+Độ chính xác với nét bút & 89,4\% & 95,2\% (*) & 94,3\% (*)\\\bottomrule
+\end{tabular}\\[3pt]{\small (*) Kết quả của bản số thực.}\end{table}
+
+Hai cột MLP là phép tính lý thuyết với một bộ MAC, một phép nhân mỗi chu kỳ. Các giá trị độ chính xác thuộc mô hình số thực; mô hình int8 chưa được hiện thực và đánh giá trong đề tài.
+
+Cùng cấu trúc mạng, BNN giảm bộ nhớ trọng số 8 lần và không cần bộ nhân. Đổi lại, độ chính xác thấp hơn khoảng 5 đến 6 điểm phần trăm. BNN vì vậy hợp với bài toán cần mạch nhỏ, độ trễ thấp và chấp nhận sai số.
+
+\section{So với công trình liên quan}
+Bảng~\ref{tab:lienquan} đặt đề tài cạnh hai công trình BNN khác trên FPGA.
+\begin{table}[!htbp]\centering
+\caption{Các bộ suy luận BNN trên FPGA}\label{tab:lienquan}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{30mm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{30mm} >{\raggedright\arraybackslash}p{20mm} >{\raggedright\arraybackslash}p{25mm}}\toprule
+Công trình & Dữ liệu, mạng & Nền tảng & Độ trễ & Độ chính xác\\\midrule
+FINN, 2017 \cite{finn} & MNIST & ZC706 & 0,31 µs & 95,8\%\\
+Ertörer và Ünsalan, 2025 \cite{ertorer} & MNIST, 784-128-64-10 & Nexys A7-100T, 80 MHz & 17,8 µs & 87,97\% (mô hình phần mềm)\\
+Đề tài này & digits $8\times8$, 64-32-10 & Arty A7-35T, 100 MHz & 0,5 µs (50 chu kỳ) & 91,8\%\\\bottomrule
+\end{tabularx}\end{table}
+
+Ba công trình khác nhau về dữ liệu, kích thước mạng và chip, nên bảng chỉ cho thấy vị trí tương đối. Không thể kết luận thiết kế nào tốt hơn từ riêng bảng này.
+
+\section{Hạn chế}
+\begin{enumerate}
+\item Chữ số 8 và 9 có tỉ lệ nhận đúng thấp trong các tập kiểm tra: 84\% và 81\% với digits, 83\% và 86\% với nét bút.
+\item Kết quả phụ thuộc hạt giống: độ lệch chuẩn qua 10 lần chạy là 0,3 điểm với digits và 0,6 điểm với nét bút.
+\item Hai tập kiểm tra chỉ có 13 và 14 người viết, nên chưa đại diện cho mọi kiểu chữ.
+\item Chưa xác định được hai bộ dữ liệu có chung người viết hay không.
+\item Bước chuẩn hóa ảnh chạy trên PC, nên IP chưa tự nhận ảnh thô.
+\item Trọng số nằm trong ROM, chưa nạp lại được qua AXI.
+\end{enumerate}
+
+% ===== CHƯƠNG 8 =====
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}\label{ch:ketluan}
+\section{Kết quả đạt được}
+Đề tài đã huấn luyện mạng BNN 64-32-10, chuyển sang số nguyên và hiện thực thành IP Verilog không dùng phép nhân. Mô phỏng chức năng Vivado XSim cho 100 ảnh trùng khớp với mô hình Python, thanh ghi CYCLES ghi nhận 50 chu kỳ ở ảnh kiểm tra đầu tiên. Thực nghiệm kit trên 5\,295 mẫu cho 0 sai lệch so với mô hình và 50 chu kỳ mỗi mẫu. Độ chính xác đạt 91,8\% với chữ trên giấy và 89,4\% với nét bút. Ứng dụng trên PC hỗ trợ nhập chữ số bằng chuột hoặc bút cảm ứng và gửi dữ liệu đến kit Arty A7-35T để nhận dạng.
+
+Vivado 2026.1 đã tổng hợp và đặt tuyến thành công trên chip mục tiêu. WNS đạt 4,488 ns tại ràng buộc 100 MHz; tổng công suất trên chip được công cụ ước tính là 72 mW. Kết quả chạy trên kit Arty A7-35T: \ketquakit
+
+\section{Hướng phát triển}
+\begin{itemize}
+\item Tăng lớp ẩn lên 64 hoặc 128 nơ-ron, dự kiến thêm 2 đến 3 điểm phần trăm theo kiểm định chéo.
+\item Giữ ảnh vào ở 4 bit cho lớp đầu, vì ảnh 1 bit gây hơn một nửa phần độ chính xác bị mất với digits.
+\item Đưa bước chuẩn hóa ảnh vào phần cứng để IP nhận được ảnh thô.
+\item Thay ROM bằng RAM ghi được qua AXI để đổi mô hình không cần tổng hợp lại.
+\item Xử lý nhiều nơ-ron mỗi chu kỳ để giảm độ trễ, đổi lấy thêm LUT.
+\item Gắn màn hình cảm ứng vào kit để nhận chữ viết mà không cần PC.
+\end{itemize}
+
+% ===== THAM KHẢO =====
+\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}\linespread{1.1}\selectfont
+\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\bibitem{bnn} M. Courbariaux, I. Hubara, D. Soudry, R. El-Yaniv, Y. Bengio, ``Binarized Neural Networks: Training Deep Neural Networks with Weights and Activations Constrained to +1 or -1'', arXiv:1602.02830, 2016, \url{https://arxiv.org/abs/1602.02830v3}.
+\bibitem{ioffe} S. Ioffe, C. Szegedy, ``Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift'', arXiv:1502.03167, 2015, \url{https://arxiv.org/abs/1502.03167}.
+\bibitem{finn} Y. Umuroglu và cộng sự, ``FINN: A Framework for Fast, Scalable Binarized Neural Network Inference'', \textit{FPGA 2017}, arXiv:1612.07119, \url{https://arxiv.org/pdf/1612.07119}.
+\bibitem{ste} Y. Bengio, N. Léonard, A. Courville, ``Estimating or Propagating Gradients Through Stochastic Neurons for Conditional Computation'', arXiv:1308.3432, 2013, \url{https://arxiv.org/abs/1308.3432}.
+\bibitem{optdigits} E. Alpaydin, C. Kaynak, \textit{Optical Recognition of Handwritten Digits}, UCI Machine Learning Repository, 1998, DOI: 10.24432/C50P49, giấy phép CC BY 4.0, \url{https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits}.
+\bibitem{pendigits} E. Alpaydin, F. Alimoglu, \textit{Pen-Based Recognition of Handwritten Digits}, UCI Machine Learning Repository, 1998, \url{https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits}.
+\bibitem{sklearn} scikit-learn developers, \textit{Tài liệu hàm load\_digits}, \url{https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html}.
+\bibitem{mnist} Y. LeCun và cộng sự, \textit{Bộ dữ liệu MNIST}, Hugging Face, \url{https://huggingface.co/datasets/ylecun/mnist}.
+\bibitem{emnist} G. Cohen, S. Afshar, J. Tapson, A. van Schaik, \textit{Bộ dữ liệu EMNIST}, NIST, 2017, \url{https://www.nist.gov/itl/products-and-services/emnist-dataset}.
+\bibitem{axi} Arm, \textit{AMBA AXI and ACE Protocol Specification}, IHI 0022E, 2013, \url{https://documentation-service.arm.com/static/5f915b62f86e16515cdc3b1c}.
+\bibitem{arty} Digilent, \textit{Arty A7 Reference Manual}, \url{https://reference.digilentinc.com/programmable-logic/arty-a7/reference-manual}.
+\bibitem{xdc} Digilent, \textit{Tệp ràng buộc mẫu Arty-A7-35-Master.xdc}, GitHub, \url{https://github.com/Digilent/digilent-xdc}.
+\bibitem{ertorer} E. D. Ertörer, C. Ünsalan, ``Binary Neural Network Implementation for Handwritten Digit Recognition on FPGA'', arXiv:2512.19304, 2025, \url{https://arxiv.org/pdf/2512.19304}.
+\end{thebibliography}
+
+% ===== PHỤ LỤC =====
+\fvset{breaklines,breakanywhere,fontsize=\scriptsize,frame=single,rulecolor=\color{black!30},numbers=left,numbersep=4pt,tabsize=4}
+\newcommand{\inma}[2][]{{\linespread{1}\selectfont\VerbatimInput[#1]{code/#2}}}
+\appendix
+\chapter{MÃ NGUỒN CHÍNH}\label{ch:phuluc}
+Phụ lục trích các phần chính của mã nguồn; số dòng tương ứng với tệp gốc. Nội dung đầy đủ của gói mã nguồn \code{bnn\_ip} được nêu ở Bảng~\ref{tab:goi}.
+\begin{table}[!htbp]\centering
+\caption{Nội dung gói mã nguồn \code{bnn\_ip}}\label{tab:goi}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X}\toprule
+Thư mục & Nội dung\\\midrule
+\code{data} & \code{optdigits.tra} (3823 ảnh chữ giấy), \code{pendigits.tra} và \code{pendigits.tes} (7494 và 3498 mẫu nét bút)\\
+\code{python} & \code{train\_bnn.py} huấn luyện, \code{cv\_search.py} kiểm định chéo, \code{test\_kit.py} test trên kit, \code{ve\_so.py} và \code{net\_ve.py} viết số bằng chuột, \code{export\_c.py} sinh dữ liệu cho C\\
+\code{rtl} & Sáu tệp Verilog trong Bảng~\ref{tab:modun}\\
+\code{tb} & \code{tb\_bnn\_ip.v} dùng trong XSim\\
+\code{mem} & Trọng số, ảnh thử và đáp án\\
+\code{constraints} & \code{arty\_a7\_35.xdc} gán chân cho kit\\
+\code{vivado} & \code{build.tcl} tạo bitstream và báo cáo, \code{program.tcl} nạp kit; \code{package\_ip.tcl} đóng gói IP; \code{demo\_ip.tcl} tạo Block Design minh họa\\
+\code{sw} & Bản suy luận C, chương trình mẫu cho MicroBlaze\\
+\code{results} & Nhật ký huấn luyện, mô phỏng và tổng hợp\\\bottomrule
+\end{tabularx}\end{table}
+\section{Lệnh mô phỏng Vivado XSim và huấn luyện Python}
+\inma[numbers=none]{lenh.txt}
+\section{Suy luận số nguyên và đổi sang ngưỡng (trích \code{train\_bnn.py})}
+\inma[firstline=74,lastline=89,firstnumber=74]{train_bnn.py}
+\section{Chuẩn hóa ảnh trên PC (trích \code{net\_ve.py})}
+\inma[firstline=53,lastline=71,firstnumber=53]{net_ve.py}
+\section{Lõi \code{bnn\_core.v}}
+\inma{bnn_core.v}
+\section{Bộ đếm \code{popcount64.v}}
+\inma{popcount64.v}
+\section{Vỏ bọc AXI4-Lite \code{bnn\_ip.v}}
+\inma{bnn_ip.v}
+\section{Mức đỉnh \code{arty\_top.v}}
+\inma{arty_top.v}
+\section{Ràng buộc \code{arty\_a7\_35.xdc}}
+\inma{arty_a7_35.xdc}
+\section{Testbench AXI4-Lite \code{tb\_bnn\_ip.v}}
+\inma{tb_bnn_ip.v}
+
+\end{document}

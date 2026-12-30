@@ -1,0 +1,8 @@
+Time resolution is 1 ps
+CYCLES = 50
+CYCLES = 50
+AXI4-Lite: 100 anh, 0 loi
+PASS
+$finish called at time : 66250 ns : File "D:/De tai 90 - bnn_ip/bnn_ip/tb/tb_bnn_ip.v" Line 76
+CYCLES = 50
+CYCLES = 50

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.Xil/
+*.cache/
+*.gen/
+*.ip_user_files/
+*.jou
+*.wdb
+*.dcp
+*.rpx
+*.pb
+*.sim/
+build/

@@ -1,0 +1,16 @@
+# Vivado 2026.1: mo bnn_sim.xpr, Run Behavioral Simulation.
+# Trong Tcl Console khi dang mo mo phong:
+add_wave /tb_bnn_ip/dut/start
+add_wave /tb_bnn_ip/dut/busy
+add_wave /tb_bnn_ip/dut/done
+add_wave /tb_bnn_ip/dut/digit
+add_wave /tb_bnn_ip/dut/score
+add_wave /tb_bnn_ip/dut/cycles
+add_wave /tb_bnn_ip/dut/irq
+restart
+run all
+# Python (khong can huan luyen lai de demo):
+python -m pip install numpy scikit-learn pyserial pillow
+python python/cv_search.py
+python python/train_bnn.py
+python python/export_c.py
