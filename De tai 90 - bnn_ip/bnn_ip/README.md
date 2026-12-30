@@ -1,4 +1,7 @@
-# bnn_ip: mạng nơ-ron nhị phân 64-32-10 nhận dạng chữ số 8×8, chạy trên Arty A7-35T
+# Mạng nơ-ron nhị phân (BNN) 64-32-10: phép XNOR + popcount thay phép nhân.
+
+*Ứng dụng nhận dạng chữ số viết tay trên FPGA Arty A7-35T*
+
 
 Đề 90, nhóm J. Suy luận bằng XNOR + popcount, không dùng phép nhân, giao tiếp AXI4-Lite.
 

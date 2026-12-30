@@ -1,6 +1,9 @@
-# Nhận dạng chữ số viết tay bằng mạng BNN trên Arty A7-35T
+# Mạng nơ-ron nhị phân (BNN) 64-32-10: phép XNOR + popcount thay phép nhân.
 
-**Thiết kế hệ thống nhúng · Đề tài 90**  
+*Ứng dụng nhận dạng chữ số viết tay trên FPGA Arty A7-35T*
+
+
+**Thiết kế hệ thống nhúng · Đề tài 90 · Nhóm J · `bnn_ip`**  
 Ngô Anh Khương · DT070128 · L01
 
 [Video demo](#demo) · [Chạy trên kit](#kit) · [Kết quả](#results) · [Báo cáo PDF](BAO_CAO_TKHTN_DT070128.pdf) · [Slide](BNN_DT070128_v3.pptx)
