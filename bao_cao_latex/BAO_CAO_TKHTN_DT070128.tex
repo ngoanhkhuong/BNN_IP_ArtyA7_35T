@@ -88,33 +88,45 @@
 % ===== BÌA =====
 \begin{titlepage}
 \centering
-{\bfseries\large HỌC VIỆN KỸ THUẬT MẬT MÃ\par}\vspace{4pt}
-KHOA ĐIỆN TỬ VI MẠCH\par
-BỘ MÔN ĐIỆN TỬ MÁY TÍNH\par
-\vspace{0.45cm}
-\includegraphics[height=3.8cm,keepaspectratio]{hinh/huy_hieu_hoc_vien.png}\par
-\vspace{0.65cm}
-{\bfseries\Large BÁO CÁO MÔN HỌC\par}\vspace{4pt}
-{\bfseries\Large \MakeUppercase{\tenmon}\par}
-\vspace{1cm}
-{\bfseries\Large Mạng nơ-ron nhị phân (BNN) 64-32-10:\\[4pt]
-phép XNOR + popcount thay phép nhân.\par}
+\begingroup
+\linespread{1}\selectfont
+\vspace*{-0.2cm}
+{\fontsize{17}{20}\selectfont\bfseries HỌC VIỆN KỸ THUẬT MẬT MÃ\par}
+\vspace{4pt}
+{\fontsize{14}{17}\selectfont\bfseries KHOA ĐIỆN TỬ - VI MẠCH\par}
+\vspace{1.25cm}
+\includegraphics[height=4.35cm,keepaspectratio]{hinh/huy_hieu_hoc_vien.png}\par
+\vspace{2.8cm}
+
+\noindent\rule{\textwidth}{0.7pt}\par
 \vspace{0.28cm}
-{\normalsize\itshape Ứng dụng nhận dạng chữ số viết tay trên FPGA Arty A7-35T\par}
-\vspace{0.04cm}
-\vspace{1.22cm}
-\vspace{1cm}
-{\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}>{\bfseries}ll@{}}
-Sinh viên thực hiện: & Ngô Anh Khương\\
-Mã sinh viên: & DT070128\\
-Lớp: & L01\\
-Giảng viên hướng dẫn: & ThS. Nguyễn Thanh Ngọc\\
-Thiết bị: & Digilent Arty A7-35T\\
-Phần mềm: & Python, AMD Vivado 2026.1 (XSim)
-\end{tabular}\par}
+{\fontsize{22}{26}\selectfont\bfseries Báo cáo môn học\par}
+\vspace{0.28cm}
+{\fontsize{13}{16}\selectfont\bfseries
+Đề tài: Mạng nơ-ron nhị phân (BNN) 64-32-10:\\
+phép XNOR + popcount thay phép nhân.\par}
+\vspace{3pt}
+{\fontsize{12}{15}\selectfont
+Ứng dụng nhận dạng chữ số viết tay trên FPGA Arty A7-35T\par}
+\vspace{0.15cm}
+\noindent\rule{\textwidth}{0.5pt}\par
+\vspace{1.1cm}
+
+{\fontsize{14}{17}\selectfont\bfseries Môn học: \tenmon\par}
+\vspace{0.85cm}
+\begin{minipage}{0.9\textwidth}
+\fontsize{13}{17}\selectfont
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}l l@{}}
+Sinh viên thực hiện: & Ngô Anh Khương – DT070128\\
+Giảng viên hướng dẫn: & ThS. Nguyễn Thanh Ngọc
+\end{tabular}
+\end{minipage}\par
+
 \vfill
-{\large Hà Nội, \thangnam\par}
+{\normalsize \expandafter\MakeUppercase\thangnam\par}
+\vspace*{0.35cm}
+\endgroup
 \end{titlepage}
 
 \pagenumbering{roman}
